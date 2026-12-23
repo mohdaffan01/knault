@@ -157,7 +157,7 @@ export function MakeNotesModal({
                 rows={3}
                 value={customPrompt}
                 onChange={(e) => setCustomPrompt(e.target.value)}
-                placeholder="e.g., Explain in simple Hinglish, compare types in a table, highlight SQL queries..."
+                placeholder="e.g., Explain simply, compare types in a table, highlight key examples..."
                 className="w-full resize-none rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
               />
               <p className="mt-1 text-[11px] text-slate-500">

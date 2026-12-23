@@ -50,7 +50,7 @@ export function Sidebar({
       <button
         type="button"
         onClick={onCollapse}
-        title="Hide sidebar"
+        title="Hide sidebar (Ctrl+L)"
         className="w-full text-left px-1 py-1 flex items-center gap-2.5 hover:opacity-85 transition-opacity cursor-pointer"
       >
         <Logo size={32} className="shrink-0" />
@@ -65,6 +65,7 @@ export function Sidebar({
         <button
           type="button"
           onClick={onOpenUpload}
+          title="Upload content (Ctrl+U)"
           className="w-full flex items-center justify-center gap-2 rounded-xl border border-dashed border-indigo-400 dark:border-indigo-500/50 bg-indigo-50/70 dark:bg-indigo-500/10 px-4 py-3 text-sm font-medium text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-500/20 hover:text-indigo-900 dark:hover:text-white transition-colors cursor-pointer"
         >
           <svg
@@ -217,6 +218,7 @@ export function Sidebar({
         <button
           type="button"
           onClick={onOpenSettings}
+          title="Settings (Ctrl+,)"
           className="w-full flex items-center gap-2.5 rounded-xl border border-slate-200 dark:border-slate-800/80 bg-slate-50 dark:bg-slate-950/40 px-3.5 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
         >
           <svg

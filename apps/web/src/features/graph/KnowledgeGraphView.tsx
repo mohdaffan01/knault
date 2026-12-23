@@ -27,6 +27,7 @@ import {
 } from '../../lib/api';
 import type { DocumentPageResponse, RagSearchMatch } from '../../lib/api';
 import { MakeNotesModal } from '../notes/MakeNotesModal';
+import { isEditableTarget } from '../../lib/shortcuts';
 import { exportGraphAsHtml, exportGraphAsPng } from './exportGraph';
 import { FormattedPdfContent } from './FormattedPdfContent';
 import { StickyNotesPanel } from './StickyNotesPanel';
@@ -238,6 +239,19 @@ export function KnowledgeGraphView({
   const [panelHidden, setPanelHidden] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const isResizingPanel = useRef(false);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (isEditableTarget(e.target)) return;
+      const mod = e.ctrlKey || e.metaKey;
+      if (mod && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'r') {
+        e.preventDefault();
+        setPanelHidden((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   const handleStartPanelResize = (event: ReactPointerEvent<HTMLDivElement>) => {
     event.preventDefault();

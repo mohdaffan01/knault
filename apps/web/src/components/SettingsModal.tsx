@@ -5,8 +5,9 @@ import {
   type AiProvider,
   type ApiKeyStatus,
 } from '../lib/api';
+import { APP_SHORTCUTS } from '../lib/shortcuts';
 
-type SettingsTab = 'appearance' | 'api';
+type SettingsTab = 'appearance' | 'api' | 'shortcuts';
 
 interface SettingsModalProps {
   isOpen: boolean;
@@ -260,6 +261,32 @@ export function SettingsModal({
               </svg>
               <span>API Key</span>
             </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('shortcuts')}
+              className={`w-full flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium transition-colors text-left cursor-pointer ${
+                activeTab === 'shortcuts'
+                  ? 'bg-slate-200/80 dark:bg-slate-800 text-slate-950 dark:text-white'
+                  : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-200'
+              }`}
+            >
+              <svg
+                className="h-4 w-4 shrink-0"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth={1.8}
+              >
+                <rect x="2" y="6" width="20" height="12" rx="2" />
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"
+                />
+              </svg>
+              <span>Shortcuts</span>
+            </button>
           </aside>
 
           {/* Right Main Content */}
@@ -375,6 +402,54 @@ export function SettingsModal({
                     </div>
                   </button>
                 </div>
+              </div>
+            ) : activeTab === 'shortcuts' ? (
+              <div className="space-y-5">
+                <div>
+                  <h3 className="text-base font-semibold text-slate-900 dark:text-white">
+                    Shortcuts
+                  </h3>
+                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                    Keyboard shortcuts for navigating sidebars and common actions.
+                  </p>
+                </div>
+
+                {(['Sidebars', 'General'] as const).map((category) => (
+                  <div key={category} className="space-y-2">
+                    <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                      {category}
+                    </div>
+                    <div className="divide-y divide-slate-200 dark:divide-slate-800 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/35">
+                      {APP_SHORTCUTS.filter((s) => s.category === category).map(
+                        (shortcut) => (
+                          <div
+                            key={shortcut.id}
+                            className="flex items-center justify-between gap-4 px-4 py-3"
+                          >
+                            <div className="min-w-0">
+                              <div className="text-xs font-medium text-slate-900 dark:text-slate-100">
+                                {shortcut.label}
+                              </div>
+                              <div className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                                {shortcut.description}
+                              </div>
+                            </div>
+                            <div className="flex shrink-0 items-center gap-1">
+                              {shortcut.keys.map((key) => (
+                                <kbd
+                                  key={key}
+                                  className="inline-flex min-w-[24px] items-center justify-center rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-1.5 py-0.5 text-[11px] font-medium text-slate-700 dark:text-slate-200 shadow-xs"
+                                >
+                                  {key}
+                                </kbd>
+                              ))}
+                            </div>
+                          </div>
+                        ),
+                      )}
+                    </div>
+                  </div>
+                ))}
               </div>
             ) : (
               <div className="space-y-4">
