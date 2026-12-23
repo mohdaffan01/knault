@@ -24,6 +24,26 @@
 
 **knault** (Knowledge Vault) is a document-grounded knowledge management system that transforms study materials into clean, hierarchical, interactive mind-map graphs. Every note and summary stays strictly grounded in your uploaded files — with full verbatim page references, sticky notes, read progress tracking, and instant export.
 
+## Screenshots
+
+<p align="center">
+  <img src="./docs/screenshots/graph-explorer.png" alt="Interactive Knowledge Graph and PDF Page Reader" width="100%" />
+</p>
+<p align="center">
+  <em>Interactive mind-map graph with level-wise colors, minimap, search, and grounded PDF page reader.</em>
+</p>
+
+<br />
+
+<p align="center">
+  <img src="./docs/screenshots/graph-read-tracking.png" alt="Read progress tracking on Knowledge Graph nodes" width="100%" />
+</p>
+<p align="center">
+  <em>Node read progress tracking (cascades between parents and children) with instant notes &amp; export.</em>
+</p>
+
+---
+
 ## Key Features
 
 - **Multi-Format Upload:** Supports `.pdf`, `.md`, `.markdown`, `.txt`, `.docx`, and `.pptx` grouped into subject folders (**Vault**).
