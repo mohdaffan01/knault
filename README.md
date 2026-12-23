@@ -12,6 +12,12 @@
   Web App • Electron Desktop App • Docker Ready • Local-First RAG
 </p>
 
+<p align="center">
+  <a href="https://github.com/mohdaffan01/knault/releases/latest">
+    <img src="https://img.shields.io/badge/Download_for_Windows-v1.0.0_(.exe)-212730?style=for-the-badge&logo=windows&logoColor=white" alt="Download for Windows" />
+  </a>
+</p>
+
 ---
 
 ## Overview
