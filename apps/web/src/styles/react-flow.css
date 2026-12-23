@@ -1,0 +1,22 @@
+/* Keep React Flow canvas synced strictly with the app's Light/Dark toggle */
+.react-flow {
+  --xy-background-color-default: #f2f1ec;
+  --xy-background-pattern-dots-color-default: #d1cfcb;
+  --xy-controls-button-background-color-default: #faf9f6;
+  --xy-controls-button-background-color-hover-default: #e8e6de;
+  --xy-controls-button-color-default: #334155;
+  --xy-controls-button-border-color-default: #dad7cd;
+  --xy-minimap-background-color-default: #faf9f6;
+  --xy-minimap-mask-background-color-default: rgba(232, 230, 222, 0.72);
+}
+
+.dark .react-flow {
+  --xy-background-color-default: #1c2129;
+  --xy-background-pattern-dots-color-default: #363d46;
+  --xy-controls-button-background-color-default: #212730;
+  --xy-controls-button-background-color-hover-default: #2b323d;
+  --xy-controls-button-color-default: #d1d7e0;
+  --xy-controls-button-border-color-default: #363d46;
+  --xy-minimap-background-color-default: #212730;
+  --xy-minimap-mask-background-color-default: rgba(28, 33, 41, 0.72);
+}

@@ -1,0 +1,122 @@
+@import "tailwindcss";
+@import "@xyflow/react/dist/style.css";
+@import "./react-flow.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Soft off-white Light Theme palette (edit hex values here to customize) */
+:root:not(.dark) {
+  --color-white: #faf9f6;
+  --color-slate-50: #f2f1ec;
+  --color-slate-100: #e8e6de;
+  --color-slate-200: #dad7cd;
+  --color-slate-300: #c7c3b7;
+
+  /* Replace bright indigo accents with dark-theme charcoal/slate tones */
+  --color-indigo-50: #e8e6de;
+  --color-indigo-100: #dcd9cf;
+  --color-indigo-200: #c4c1b6;
+  --color-indigo-300: #7d8590;
+  --color-indigo-400: #464e58;
+  --color-indigo-500: #363d46;
+  --color-indigo-600: #212730;
+  --color-indigo-700: #1c2129;
+  --color-indigo-800: #171b22;
+  --color-indigo-900: #13171d;
+  --color-indigo-950: #0f1217;
+}
+
+/* Medium GitHub Dark palette */
+.dark {
+  --color-slate-950: #1c2129;
+  --color-slate-900: #212730;
+  --color-slate-800: #363d46;
+  --color-slate-700: #464e58;
+  --color-slate-600: #5c6570;
+  --color-slate-400: #9198a1;
+  --color-slate-200: #d1d7e0;
+  --color-slate-100: #f0f6fc;
+
+  /* Muted slate-blue accent matching the root node & dark theme */
+  --color-indigo-200: #d1d7e0;
+  --color-indigo-300: #b8c4d4;
+  --color-indigo-400: #7f93ad;
+  --color-indigo-500: #3f526b;
+  --color-indigo-600: #1f3146;
+  --color-indigo-700: #2a3749;
+}
+
+@keyframes knault-breathe {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-6px) scale(1.04);
+  }
+}
+
+@keyframes knault-ring {
+  0%,
+  100% {
+    transform: scale(0.95);
+    opacity: 0.35;
+  }
+  50% {
+    transform: scale(1.14);
+    opacity: 0.7;
+  }
+}
+
+.animate-knault-breathe {
+  animation: knault-breathe 3.6s ease-in-out infinite;
+}
+
+.animate-knault-ring {
+  animation: knault-ring 3.6s ease-in-out infinite;
+}
+
+.app-drag {
+  -webkit-app-region: drag;
+}
+
+.app-no-drag {
+  -webkit-app-region: no-drag;
+}
+
+/* Match native scrollbars & controls to active theme (Web + Electron) */
+:root {
+  color-scheme: light;
+}
+
+.dark {
+  color-scheme: dark;
+  scrollbar-width: thin;
+  scrollbar-color: #363d46 #1c2129;
+}
+
+.dark ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.dark ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background-color: #363d46;
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background-color: #464e58;
+}
+
+.dark ::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}

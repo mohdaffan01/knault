@@ -1,0 +1,95 @@
+import { Router } from 'express';
+import type { Request, Response } from 'express';
+import type { NoteStyle } from '@knowledge-vault/shared';
+import type { RagSystem } from '../../rag/index.js';
+import { buildNodeContentResponse } from '../graph/contentService.js';
+import type { PageStore } from '../graph/pageStore.js';
+import type { VaultStore } from '../graph/vaultStore.js';
+import { generateMarkdownNote } from './noteGenerator.js';
+import type { CreatedNoteStore } from './noteStore.js';
+
+export function createNotesRouter(
+  vaultStore: VaultStore,
+  pageStore: PageStore,
+  ragSystem: RagSystem,
+  createdNoteStore: CreatedNoteStore,
+): Router {
+  const router = Router();
+
+  router.get('/notes', (_req: Request, res: Response) => {
+    res.json({ notes: createdNoteStore.listAll() });
+  });
+
+  router.post(
+    '/folders/:folderId/nodes/:nodeId/make-notes',
+    async (req: Request, res: Response) => {
+      const folderId = String(req.params.folderId);
+      const nodeId = String(req.params.nodeId);
+
+      const folder = vaultStore.getFolder(folderId);
+      const graph = vaultStore.getGraph(folderId);
+      if (!folder || !graph) {
+        res.status(404).json({ error: 'Folder or graph not found.' });
+        return;
+      }
+
+      const node = graph.nodes.find((n) => n.id === nodeId);
+      if (!node) {
+        res.status(404).json({ error: 'Node not found.' });
+        return;
+      }
+
+      const { style, customPrompt } = (req.body ?? {}) as {
+        style?: NoteStyle;
+        customPrompt?: string;
+      };
+
+      const content = buildNodeContentResponse(node, graph.nodes, folder, pageStore);
+      const { note, aiError } = await generateMarkdownNote({
+        folder,
+        node,
+        content,
+        style,
+        customPrompt,
+        geminiApiKey: ragSystem.activeApiKey || undefined,
+        geminiModel: ragSystem.activeModel,
+        provider: ragSystem.activeProvider,
+      });
+
+      if (ragSystem.aiEnabled && style !== 'direct') {
+        ragSystem.recordAiResult(ragSystem.activeProvider, aiError);
+      }
+
+      createdNoteStore.upsert(note);
+      res.status(201).json({ note, aiError });
+    },
+  );
+
+  router.get('/notes/:noteId/download', (req: Request, res: Response) => {
+    const noteId = String(req.params.noteId);
+    const note = createdNoteStore.getById(noteId);
+    if (!note) {
+      res.status(404).json({ error: 'Note not found.' });
+      return;
+    }
+
+    res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
+    res.setHeader(
+      'Content-Disposition',
+      `attachment; filename="${note.filename}"`,
+    );
+    res.send(note.markdown);
+  });
+
+  router.delete('/notes/:noteId', (req: Request, res: Response) => {
+    const noteId = String(req.params.noteId);
+    const deleted = createdNoteStore.remove(noteId);
+    if (!deleted) {
+      res.status(404).json({ error: 'Note not found.' });
+      return;
+    }
+    res.json({ deleted: true });
+  });
+
+  return router;
+}

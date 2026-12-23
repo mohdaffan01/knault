@@ -1,0 +1,137 @@
+<p align="center">
+  <img src="./apps/desktop/build/icon.png" alt="knault logo" width="88" />
+</p>
+
+<h1 align="center">knault</h1>
+
+<p align="center">
+  <strong>Turn PDFs, Markdown, Word, and Slides into interactive Knowledge Graphs &amp; structured study notes.</strong>
+</p>
+
+<p align="center">
+  Web App • Electron Desktop App • Docker Ready • Local-First RAG
+</p>
+
+---
+
+## Overview
+
+**knault** (Knowledge Vault) is a document-grounded knowledge management system that transforms study materials into clean, hierarchical, interactive mind-map graphs. Every note and summary stays strictly grounded in your uploaded files — with full verbatim page references, sticky notes, read progress tracking, and instant export.
+
+## Key Features
+
+- **Multi-Format Upload:** Supports `.pdf`, `.md`, `.markdown`, `.txt`, `.docx`, and `.pptx` grouped into subject folders (**Vault**).
+- **Interactive Knowledge Graph:** Left-to-right mind-map powered by React Flow with level-wise colors, curved edges, expand/collapse branches, zoom/pan, and minimap.
+- **Dual AI Provider Support (Optional):**
+  - **Groq (Free & Fast):** 3-model rotation pool (`openai/gpt-oss-120b`, `qwen/qwen3.8-27b`, `openai/gpt-oss-20b`) with automatic `429` retry.
+  - **Google Gemini:** `gemini-3.5-flash-lite` default for large PDFs.
+  - **Offline Heading Parser Fallback:** Works without any API key or internet.
+- **Live Quota / Rate-Limit Indicators:** Shows clear warnings in the top banner, sidebar **Settings** badge, and **Settings → API Key** modal when a provider hits its quota.
+- **Smart Search:** Searches RAG chunks and automatically expands every matching branch on the graph.
+- **Make Notes & Export:** Generate `Short`, `Medium`, `Detailed`, or **`Direct` (No AI · Instant)** Markdown notes, plus download the graph as an interactive offline **`.html`** mind-map or high-resolution **`.png`**.
+- **Per-Node Sticky Notes & Progress Tracking:** Attach colored sticky notes and mark nodes read (cascades between parents and children).
+- **Light & Dark Themes:** Soft off-white Light theme and muted slate-blue Dark theme (with matching Electron title bar overlay and dark scrollbars).
+
+---
+
+## Project Structure
+
+```text
+knowledge-vault/
+├── apps/
+│   ├── api/            # Express + TypeScript backend, RAG pipeline, AI clients & file-based stores
+│   ├── web/            # React + TypeScript + Tailwind + React Flow frontend
+│   └── desktop/        # Electron wrapper (auto-starts single-file embedded API, skips web auth)
+├── packages/
+│   └── shared/         # Shared TypeScript types
+├── docker/             # Nginx config for Docker web container
+├── docs/               # Project documentation & tasks
+├── tests/              # Automated Node.js test suite (offline, zero AI calls)
+├── Dockerfile.api
+├── Dockerfile.web
+└── docker-compose.yml
+```
+
+---
+
+## Getting Started
+
+### Prerequisites
+
+- **Node.js** 20+
+- **pnpm** (`corepack enable`)
+
+### 1. Install Dependencies
+
+```bash
+pnpm install
+```
+
+### 2. Configure Environment (Optional)
+
+Copy or create `apps/api/.env`:
+
+```env
+AI_PROVIDER=groq
+GROQ_API_KEY=your_groq_api_key
+GROQ_MODEL=openai/gpt-oss-120b
+GEMINI_API_KEY=your_gemini_api_key
+GEMINI_MODEL=gemini-3.5-flash-lite
+VECTOR_STORE=local
+```
+
+> You can also add, switch, or remove your **Groq** / **Gemini** API keys directly inside the app under **Settings → API Key**.
+
+---
+
+## Running the App
+
+### Option A — Web Development Mode (2 Terminals)
+
+```bash
+# Terminal 1: Backend API (http://localhost:5000)
+pnpm dev:api
+
+# Terminal 2: Frontend Web (http://localhost:5173)
+pnpm dev:web
+```
+
+### Option B — Docker (Web + API)
+
+```bash
+docker compose up --build
+```
+
+- **Web UI:** `http://localhost:8080`
+- **API:** `http://localhost:5000`
+- Persistent data is stored in the `api_data` Docker volume.
+
+### Option C — Electron Desktop App
+
+```bash
+# Run locally in Electron
+pnpm dev:desktop
+
+# Build standalone Windows installer (.exe)
+pnpm build:desktop
+```
+
+Output installer: `apps/desktop/release/knault Setup 1.0.0.exe` (your local `.env` and `data/` are excluded automatically).
+
+---
+
+## Running Tests
+
+```bash
+pnpm test
+```
+
+All tests run completely offline without making any AI API calls.
+
+## Build All Workspaces
+
+```bash
+pnpm --filter @knowledge-vault/shared build
+pnpm --filter @knowledge-vault/api build
+pnpm --filter @knowledge-vault/web build
+```

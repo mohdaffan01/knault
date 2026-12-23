@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.env
+.env.local
+uploads/
+data/
+chroma_data/
+*.log
+apps/desktop/release/
+apps/desktop/api-single/
