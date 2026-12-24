@@ -51,6 +51,18 @@ Track what you have already studied and turn any topic into reusable notes witho
 - **One-Click `Make Notes`:** Generate structured Markdown notes for the selected topic in **Short**, **Medium**, **Detailed**, or **Direct (No AI · Instant)** mode.
 - **Sticky Notes & Shortcuts:** Attach color-coded sticky notes to any node, and toggle the sidebars instantly with `Ctrl + L` (left) and `Ctrl + R` (right).
 
+### 3. Dark Mode & Graph Export (HTML & PNG)
+
+<p align="center">
+  <img src="./docs/screenshots/graph-export-dark.png" alt="Dark theme Knowledge Graph with Download HTML and Download PNG export menu" width="100%" />
+</p>
+
+Switch to the sleek **Dark Mode** and export any Knowledge Graph directly from the download button below **Search**:
+
+- **Download HTML:** Exports a standalone, interactive offline mind-map (`.html`) that opens in any browser with expand/collapse branches, theme switching, and node details — no internet or app required.
+- **Download PNG:** Captures a crisp, high-resolution `.png` image of the graph ready for presentations, revision sheets, or sharing with classmates.
+- **Seamless Dark Theme:** Muted slate-blue palette with matching dark scrollbars and synced desktop window controls for comfortable late-night study sessions.
+
 ---
 
 ## Key Features
