@@ -29,7 +29,7 @@
 ### 1. Interactive Knowledge Graph & Grounded PDF Reader
 
 <p align="center">
-  <img src="./docs/screenshots/graph-explorer.png" alt="Interactive Knowledge Graph and PDF Page Reader" width="100%" />
+  <img src="./docs/screenshots/graph-explorer.jpg" alt="Interactive Knowledge Graph and PDF Page Reader" width="100%" />
 </p>
 
 Explore your uploaded documents as a structured, left-to-right mind-map alongside the original source pages:
@@ -39,19 +39,7 @@ Explore your uploaded documents as a structured, left-to-right mind-map alongsid
 - **Verbatim Page Reader:** Jump directly to the exact PDF page for any selected node using the **Pages** tab (`← Prev` / `Next →`), or switch to **Notes** and **Summary** views.
 - **Export Anywhere:** Download the graph as an interactive offline `.html` mind-map or a high-resolution `.png` image from the button below Search.
 
-### 2. Read Progress Tracking & Study Workspace
-
-<p align="center">
-  <img src="./docs/screenshots/graph-read-tracking.png" alt="Read progress tracking on Knowledge Graph nodes" width="100%" />
-</p>
-
-Track what you have already studied and turn any topic into reusable notes without leaving the graph:
-
-- **Cascading Read Status:** Click **Mark Read** (turns into green **✓ Read**) on any node to track completion. Progress persists automatically per folder and cascades between parent topics and their sub-topics.
-- **One-Click `Make Notes`:** Generate structured Markdown notes for the selected topic in **Short**, **Medium**, **Detailed**, or **Direct (No AI · Instant)** mode.
-- **Sticky Notes & Shortcuts:** Attach color-coded sticky notes to any node, and toggle the sidebars instantly with `Ctrl + L` (left) and `Ctrl + R` (right).
-
-### 3. Dark Mode & Graph Export (HTML & PNG)
+### 2. Dark Mode & Graph Export (HTML & PNG)
 
 <p align="center">
   <img src="./docs/screenshots/graph-export-dark.png" alt="Dark theme Knowledge Graph with Download HTML and Download PNG export menu" width="100%" />
@@ -63,7 +51,7 @@ Switch to the sleek **Dark Mode** and export any Knowledge Graph directly from t
 - **Download PNG:** Captures a crisp, high-resolution `.png` image of the graph ready for presentations, revision sheets, or sharing with classmates.
 - **Seamless Dark Theme:** Muted slate-blue palette with matching dark scrollbars and synced desktop window controls for comfortable late-night study sessions.
 
-### 4. Per-Node Sticky Notes
+### 3. Per-Node Sticky Notes
 
 <p align="center">
   <img src="./docs/screenshots/sticky-notes.png" alt="Color-coded per-node Sticky Notes popover and right sidebar editor" width="100%" />
@@ -75,6 +63,18 @@ Capture quick definitions, exam tips, formulas, and personal reminders directly 
 - **5 Color Categories:** Organize notes visually with five color swatches (amber, green, blue, pink, and purple) and switch colors anytime.
 - **Fast Capture & Management:** Add notes quickly from the **Sticky** tab using `Ctrl + Enter`, with built-in timestamps plus one-click **Edit** and **Delete** controls.
 - **Persistent Per Folder:** All sticky notes are saved locally and stay synced with their exact topic node across sessions.
+
+### 4. Read Progress Tracking & Study Workspace
+
+<p align="center">
+  <img src="./docs/screenshots/graph-read-tracking.jpg" alt="Read progress tracking on Knowledge Graph nodes" width="100%" />
+</p>
+
+Track what you have already studied and turn any topic into reusable notes without leaving the graph:
+
+- **Cascading Read Status:** Click **Mark Read** (turns into green **✓ Read**) on any node to track completion. Progress persists automatically per folder and cascades between parent topics and their sub-topics.
+- **One-Click `Make Notes`:** Generate structured Markdown notes for the selected topic in **Short**, **Medium**, **Detailed**, or **Direct (No AI · Instant)** mode.
+- **Sticky Notes & Shortcuts:** Attach color-coded sticky notes to any node, and toggle the sidebars instantly with `Ctrl + L` (left) and `Ctrl + R` (right).
 
 ---
 
