@@ -63,6 +63,19 @@ Switch to the sleek **Dark Mode** and export any Knowledge Graph directly from t
 - **Download PNG:** Captures a crisp, high-resolution `.png` image of the graph ready for presentations, revision sheets, or sharing with classmates.
 - **Seamless Dark Theme:** Muted slate-blue palette with matching dark scrollbars and synced desktop window controls for comfortable late-night study sessions.
 
+### 4. Per-Node Sticky Notes
+
+<p align="center">
+  <img src="./docs/screenshots/sticky-notes.png" alt="Color-coded per-node Sticky Notes popover and right sidebar editor" width="100%" />
+</p>
+
+Capture quick definitions, exam tips, formulas, and personal reminders directly on any Knowledge Graph node:
+
+- **Inline Popover & Badge:** Every node with notes shows a live count badge — click it to pop open all attached sticky notes right next to the node without leaving the graph.
+- **5 Color Categories:** Organize notes visually with five color swatches (amber, green, blue, pink, and purple) and switch colors anytime.
+- **Fast Capture & Management:** Add notes quickly from the **Sticky** tab using `Ctrl + Enter`, with built-in timestamps plus one-click **Edit** and **Delete** controls.
+- **Persistent Per Folder:** All sticky notes are saved locally and stay synced with their exact topic node across sessions.
+
 ---
 
 ## Key Features
