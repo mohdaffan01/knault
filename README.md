@@ -42,7 +42,7 @@ Explore your uploaded documents as a structured, left-to-right mind-map alongsid
 ### 2. Dark Mode & Graph Export (HTML & PNG)
 
 <p align="center">
-  <img src="./docs/screenshots/graph-export-dark.png" alt="Dark theme Knowledge Graph with Download HTML and Download PNG export menu" width="100%" />
+  <img src="./docs/screenshots/graph-export-dark.jpg" alt="Dark theme Knowledge Graph with Download HTML and Download PNG export menu" width="100%" />
 </p>
 
 Switch to the sleek **Dark Mode** and export any Knowledge Graph directly from the download button below **Search**:
@@ -54,7 +54,7 @@ Switch to the sleek **Dark Mode** and export any Knowledge Graph directly from t
 ### 3. Per-Node Sticky Notes
 
 <p align="center">
-  <img src="./docs/screenshots/sticky-notes.png" alt="Color-coded per-node Sticky Notes popover and right sidebar editor" width="100%" />
+  <img src="./docs/screenshots/sticky-notes.jpg" alt="Color-coded per-node Sticky Notes popover and right sidebar editor" width="100%" />
 </p>
 
 Capture quick definitions, exam tips, formulas, and personal reminders directly on any Knowledge Graph node:
