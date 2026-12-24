@@ -22,7 +22,36 @@
 
 ## Overview
 
-**knault** (Knowledge Vault) is a document-grounded knowledge management system that transforms study materials into clean, hierarchical, interactive mind-map graphs. Every note and summary stays strictly grounded in your uploaded files — with full verbatim page references, sticky notes, read progress tracking, and instant export.
+**knault** (Knowledge Vault) is a local-first, document-grounded knowledge management system that turns raw study materials into clean, hierarchical, interactive mind-map graphs. Instead of burying your PDFs inside endless chat threads or forcing you to build mind-maps manually, **knault** automatically structures every topic into a visual tree — keeping every note, summary, and page reference strictly grounded in your uploaded files.
+
+Whether you are studying a 200-page textbook, organizing lecture slides, or building a personal revision vault, **knault** brings your entire workflow into one distraction-free workspace across **Web**, **Docker**, and **Electron Desktop**.
+
+### What Knault?
+
+ **Auto Mind-Map + Verbatim Source**
+   - *ChatPDF / NotebookLM* offer chat boxes without a full visual structure.
+   - *MindNode / XMind* require building mind-maps manually.
+   - **knault** automatically builds a multi-level topic tree from PDF, DOCX, PPTX, Markdown, and TXT files — clicking any node opens its exact source page side by side.
+
+ **Zero Database, Zero Cloud Lock-In (Local-First)**
+   - No MongoDB, Postgres, cloud account, or separate backend to launch.
+   - The Electron desktop app runs an embedded single-file local API (`server.cjs`) out of the box — install, open, and start studying. All files, graphs, sticky notes, and progress stay on your PC.
+
+ **Works With or Without AI (No Forced Subscription)**
+   - Supports your own **Groq** (free, 3-model rotation) and **Google Gemini** API keys under **Settings → API Key** — add, switch, or remove anytime.
+   - Includes an offline heading parser fallback and **Direct (No AI · Instant)** note mode so everything works even without an API key or internet.
+
+ **Standalone Offline `.html` Export**
+   - Most tools only export static PDFs or flat images.
+   - **knault** exports a self-contained, interactive `.html` mind-map that opens in any browser with expand/collapse branches and theme switching (no app or internet required), plus high-resolution `.png`.
+
+ **All-in-One Study Workflow (No Context Switching)**
+   - Interactive mind-map with smart chunk search (auto-expands matching branches)
+   - Grounded PDF page reader (`← Prev` / `Next →`)
+   - Color-coded per-node **Sticky Notes** with inline popover & count badge
+   - Cascading **Read** progress tracking (parent ↔ child sync)
+   - One-click **Make Notes** (`Short`, `Medium`, `Detailed`, or `Direct` `.md`)
+   - Keyboard shortcuts (`Ctrl + L`, `Ctrl + R`, `Ctrl + ,`, `Ctrl + U`)
 
 ## How It Works
 
