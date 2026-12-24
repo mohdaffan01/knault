@@ -24,6 +24,20 @@
 
 **knault** (Knowledge Vault) is a document-grounded knowledge management system that transforms study materials into clean, hierarchical, interactive mind-map graphs. Every note and summary stays strictly grounded in your uploaded files — with full verbatim page references, sticky notes, read progress tracking, and instant export.
 
+## How It Works
+
+<p align="center">
+  <img src="./docs/screenshots/how-knault-works.svg" alt="How knault Works — High-Level Design diagram" width="100%" />
+</p>
+
+1. **Upload Files:** Add PDF, DOCX, PPTX, Markdown, or TXT files into a subject folder (**Vault**).
+2. **Extract & Chunk:** Text is parsed locally while keeping exact page numbers intact.
+3. **Build Tree:** Groq, Gemini AI, or the offline heading parser organizes topics into a hierarchical mind-map.
+4. **Local Storage:** Chunks, graphs, sticky notes, and progress stay saved locally on your device.
+5. **Study & Export:** Explore the graph, search chunks, track read status, generate Markdown notes (`.md`), or export the graph as `.html` / `.png`.
+
+---
+
 ## Inside knault
 
 ### 1. Interactive Knowledge Graph & Grounded PDF Reader
@@ -94,104 +108,6 @@ Track what you have already studied and turn any topic into reusable notes witho
 
 ---
 
-## Project Structure
+## Contributing
 
-```text
-knowledge-vault/
-├── apps/
-│   ├── api/            # Express + TypeScript backend, RAG pipeline, AI clients & file-based stores
-│   ├── web/            # React + TypeScript + Tailwind + React Flow frontend
-│   └── desktop/        # Electron wrapper (auto-starts single-file embedded API, skips web auth)
-├── packages/
-│   └── shared/         # Shared TypeScript types
-├── docker/             # Nginx config for Docker web container
-├── docs/               # Project documentation & tasks
-├── tests/              # Automated Node.js test suite (offline, zero AI calls)
-├── Dockerfile.api
-├── Dockerfile.web
-└── docker-compose.yml
-```
-
----
-
-## Getting Started
-
-### Prerequisites
-
-- **Node.js** 20+
-- **pnpm** (`corepack enable`)
-
-### 1. Install Dependencies
-
-```bash
-pnpm install
-```
-
-### 2. Configure Environment (Optional)
-
-Copy or create `apps/api/.env`:
-
-```env
-AI_PROVIDER=groq
-GROQ_API_KEY=your_groq_api_key
-GROQ_MODEL=openai/gpt-oss-120b
-GEMINI_API_KEY=your_gemini_api_key
-GEMINI_MODEL=gemini-3.5-flash-lite
-VECTOR_STORE=local
-```
-
-> You can also add, switch, or remove your **Groq** / **Gemini** API keys directly inside the app under **Settings → API Key**.
-
----
-
-## Running the App
-
-### Option A — Web Development Mode (2 Terminals)
-
-```bash
-# Terminal 1: Backend API (http://localhost:5000)
-pnpm dev:api
-
-# Terminal 2: Frontend Web (http://localhost:5173)
-pnpm dev:web
-```
-
-### Option B — Docker (Web + API)
-
-```bash
-docker compose up --build
-```
-
-- **Web UI:** `http://localhost:8080`
-- **API:** `http://localhost:5000`
-- Persistent data is stored in the `api_data` Docker volume.
-
-### Option C — Electron Desktop App
-
-```bash
-# Run locally in Electron
-pnpm dev:desktop
-
-# Build standalone Windows installer (.exe)
-pnpm build:desktop
-```
-
-Output installer: `apps/desktop/release/knault Setup 1.0.0.exe` (your local `.env` and `data/` are excluded automatically).
-
----
-
-## Running Tests
-
-```bash
-pnpm test
-```
-
-All tests run completely offline without making any AI API calls.
-
-## Build All Workspaces
-
-```bash
-pnpm --filter @knowledge-vault/shared build
-pnpm --filter @knowledge-vault/api build
-pnpm --filter @knowledge-vault/web build
-```
+Want to run **knault** locally, build the Electron desktop app, run tests, or submit a pull request? See [CONTRIBUTING.md](./CONTRIBUTING.md) for full setup and contribution guidelines.
