@@ -26,21 +26,30 @@
 
 ## Screenshots
 
+### 1. Interactive Knowledge Graph & Grounded PDF Reader
+
 <p align="center">
   <img src="./docs/screenshots/graph-explorer.png" alt="Interactive Knowledge Graph and PDF Page Reader" width="100%" />
 </p>
-<p align="center">
-  <em>Interactive mind-map graph with level-wise colors, minimap, search, and grounded PDF page reader.</em>
-</p>
 
-<br />
+Explore your uploaded documents as a structured, left-to-right mind-map alongside the original source pages:
+
+- **Color-Coded Hierarchy:** Multi-level topic tree with smooth curved edges, expand/collapse pills (`+N`), zoom/pan controls, and a live minimap.
+- **Smart Search:** Search across document chunks and automatically expand every branch containing matching topics.
+- **Verbatim Page Reader:** Jump directly to the exact PDF page for any selected node using the **Pages** tab (`← Prev` / `Next →`), or switch to **Notes** and **Summary** views.
+- **Export Anywhere:** Download the graph as an interactive offline `.html` mind-map or a high-resolution `.png` image from the button below Search.
+
+### 2. Read Progress Tracking & Study Workspace
 
 <p align="center">
   <img src="./docs/screenshots/graph-read-tracking.png" alt="Read progress tracking on Knowledge Graph nodes" width="100%" />
 </p>
-<p align="center">
-  <em>Node read progress tracking (cascades between parents and children) with instant notes &amp; export.</em>
-</p>
+
+Track what you have already studied and turn any topic into reusable notes without leaving the graph:
+
+- **Cascading Read Status:** Click **Mark Read** (turns into green **✓ Read**) on any node to track completion. Progress persists automatically per folder and cascades between parent topics and their sub-topics.
+- **One-Click `Make Notes`:** Generate structured Markdown notes for the selected topic in **Short**, **Medium**, **Detailed**, or **Direct (No AI · Instant)** mode.
+- **Sticky Notes & Shortcuts:** Attach color-coded sticky notes to any node, and toggle the sidebars instantly with `Ctrl + L` (left) and `Ctrl + R` (right).
 
 ---
 
