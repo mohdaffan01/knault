@@ -3,6 +3,7 @@ export type PdfBlockData =
   | { kind: 'heading'; text: string }
   | { kind: 'bullet-list'; items: string[] }
   | { kind: 'ordered-list'; items: Array<{ marker: string; text: string }> }
+  | { kind: 'table'; headers: string[]; rows: string[][] }
   | { kind: 'code'; lines: string[] }
   | { kind: 'paragraph'; text: string };
 

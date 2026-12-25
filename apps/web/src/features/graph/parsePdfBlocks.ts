@@ -9,6 +9,7 @@ import {
   normalizeGlyphs,
 } from './pdfBlockHelpers';
 import type { PdfBlockData } from './pdfBlockHelpers';
+import { tryParsePdfTable } from './parsePdfTable';
 
 export function parsePdfBlocks(rawText: string): PdfBlockData[] {
   const rawLines = rawText.split('\n');
@@ -50,7 +51,8 @@ export function parsePdfBlocks(rawText: string): PdfBlockData[] {
     flushCode();
   };
 
-  for (const rawLine of rawLines) {
+  for (let i = 0; i < rawLines.length; i += 1) {
+    const rawLine = rawLines[i];
     const line = normalizeGlyphs(rawLine);
 
     if (!line) {
@@ -63,6 +65,22 @@ export function parsePdfBlocks(rawText: string): PdfBlockData[] {
     if (pageMatch) {
       flushAll();
       blocks.push({ kind: 'page-divider', label: pageMatch[1].trim() });
+      continue;
+    }
+
+    const table = tryParsePdfTable(rawLines, i);
+    if (table) {
+      flushAll();
+      blocks.push({ kind: 'table', headers: table.headers, rows: table.rows });
+      if (table.trailingText) {
+        const trailing = table.trailingText;
+        blocks.push(
+          isLikelyHeading(trailing)
+            ? { kind: 'heading', text: trailing }
+            : { kind: 'paragraph', text: trailing },
+        );
+      }
+      i = table.nextIndex - 1;
       continue;
     }
 

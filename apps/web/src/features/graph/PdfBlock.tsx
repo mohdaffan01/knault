@@ -73,6 +73,35 @@ export function PdfBlock({ block }: { block: PdfBlockData }) {
     );
   }
 
+  if (block.kind === 'table') {
+    return (
+      <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+        <table className="w-full text-left text-xs">
+          <thead className="bg-slate-100 dark:bg-slate-800/80 text-slate-900 dark:text-white">
+            <tr>
+              {block.headers.map((header, hIdx) => (
+                <th key={hIdx} className="whitespace-nowrap px-3 py-2 font-semibold">
+                  {header}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+            {block.rows.map((row, rIdx) => (
+              <tr key={rIdx} className="hover:bg-slate-50/70 dark:hover:bg-slate-900/40">
+                {row.map((cell, cIdx) => (
+                  <td key={cIdx} className="whitespace-nowrap px-3 py-2 text-slate-700 dark:text-slate-300">
+                    {cell || <span className="text-slate-400 dark:text-slate-600">—</span>}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    );
+  }
+
   if (block.kind === 'code') {
     return (
       <pre className="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-900 text-slate-100 p-3 text-[11.5px] leading-relaxed font-mono">
