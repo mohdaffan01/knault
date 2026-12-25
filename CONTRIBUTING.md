@@ -15,7 +15,8 @@ knowledge-vault/
 ├── packages/
 │   └── shared/         # Shared TypeScript types
 ├── docker/             # Nginx config for Docker web container
-├── docs/               # Project documentation, screenshots & tasks
+├── assets/             # README screenshots & HLD workflow diagram
+├── docs/               # Topic-based project documentation
 ├── tests/              # Automated Node.js test suite (offline, zero AI calls)
 ├── Dockerfile.api
 ├── Dockerfile.web

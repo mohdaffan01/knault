@@ -19,7 +19,8 @@ Compact repository rules for fast, low-token AI-assisted development.
 | `apps/desktop/` | Desktop wrapper | Electron main/preload scripts and esbuild single-file API bundler (`bundle-api.mjs`) |
 | `docker/` | Containers | Nginx config for `Dockerfile.web` (`Dockerfile.api` & `docker-compose.yml` at root) |
 | `tests/` | Unit tests | Fast offline Node.js tests (`node --test tests/*.test.mjs`, zero AI calls) |
-| `docs/en/` | Documentation | Topic-based numbered docs with compact Markdown tables |
+| `assets/` | README media | Product tour screenshots and HLD workflow diagram (`how-knault-works.svg`) |
+| `docs/` | Documentation | Topic-based numbered docs with compact Markdown tables |
 
 ## Build & Test Commands
 
@@ -60,5 +61,5 @@ Format: `<type>(<scope>): <short imperative subject>`
 
 ## Documentation Rule
 
-- Update the matching row in `docs/en/` whenever adding/changing API endpoints, env vars, scripts, or test files.
+- Update the matching row in `docs/` whenever adding/changing API endpoints, env vars, scripts, or test files.
 - Prefer compact Markdown tables with source paths and `Last checked` dates over long prose.

@@ -1,4 +1,4 @@
-# knault Documentation (`docs/en`)
+# knault Documentation (`docs`)
 
 Topic-based documentation optimized for fast lookup and one-line updates.
 
@@ -14,4 +14,4 @@ Topic-based documentation optimized for fast lookup and one-line updates.
 | Troubleshooting | [troubleshooting/01-common-issues.md](./troubleshooting/01-common-issues.md) | Known API, Electron, and Git issues & fixes |
 | Changelog | [CHANGELOG.md](./CHANGELOG.md) | Notable releases and changes |
 
-> Legacy planning docs remain in `docs/01_Product/`–`docs/06_Project_Management/`, and README visuals live in `docs/screenshots/`.
+> README visuals and the HLD diagram live in `assets/`.

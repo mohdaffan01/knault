@@ -56,7 +56,7 @@ Whether you are studying a 200-page textbook, organizing lecture slides, or buil
 ## How It Works
 
 <p align="center">
-  <img src="./docs/screenshots/how-knault-works.svg" alt="How knault Works — High-Level Design diagram" width="100%" />
+  <img src="./assets/how-knault-works.svg" alt="How knault Works — High-Level Design diagram" width="100%" />
 </p>
 
 1. **Upload Files:** Add PDF, DOCX, PPTX, Markdown, or TXT files into a subject folder (**Vault**).
@@ -72,7 +72,7 @@ Whether you are studying a 200-page textbook, organizing lecture slides, or buil
 ### 1. Interactive Knowledge Graph & Grounded PDF Reader
 
 <p align="center">
-  <img src="./docs/screenshots/graph-explorer.jpg" alt="Interactive Knowledge Graph and PDF Page Reader" width="100%" />
+  <img src="./assets/graph-explorer.jpg" alt="Interactive Knowledge Graph and PDF Page Reader" width="100%" />
 </p>
 
 Explore your uploaded documents as a structured, left-to-right mind-map alongside the original source pages:
@@ -85,7 +85,7 @@ Explore your uploaded documents as a structured, left-to-right mind-map alongsid
 ### 2. Dark Mode & Graph Export (HTML & PNG)
 
 <p align="center">
-  <img src="./docs/screenshots/graph-export-dark.jpg" alt="Dark theme Knowledge Graph with Download HTML and Download PNG export menu" width="100%" />
+  <img src="./assets/graph-export-dark.jpg" alt="Dark theme Knowledge Graph with Download HTML and Download PNG export menu" width="100%" />
 </p>
 
 Switch to the sleek **Dark Mode** and export any Knowledge Graph directly from the download button below **Search**:
@@ -97,7 +97,7 @@ Switch to the sleek **Dark Mode** and export any Knowledge Graph directly from t
 ### 3. Per-Node Sticky Notes
 
 <p align="center">
-  <img src="./docs/screenshots/sticky-notes.jpg" alt="Color-coded per-node Sticky Notes popover and right sidebar editor" width="100%" />
+  <img src="./assets/sticky-notes.jpg" alt="Color-coded per-node Sticky Notes popover and right sidebar editor" width="100%" />
 </p>
 
 Capture quick definitions, exam tips, formulas, and personal reminders directly on any Knowledge Graph node:
@@ -110,7 +110,7 @@ Capture quick definitions, exam tips, formulas, and personal reminders directly 
 ### 4. Read Progress Tracking & Study Workspace
 
 <p align="center">
-  <img src="./docs/screenshots/graph-read-tracking.jpg" alt="Read progress tracking on Knowledge Graph nodes" width="100%" />
+  <img src="./assets/graph-read-tracking.jpg" alt="Read progress tracking on Knowledge Graph nodes" width="100%" />
 </p>
 
 Track what you have already studied and turn any topic into reusable notes without leaving the graph:
