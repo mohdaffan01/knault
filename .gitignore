@@ -1,10 +1,28 @@
+# Dependencies
 node_modules/
+
+# Build outputs
 dist/
+*.tsbuildinfo
+apps/desktop/release/
+apps/desktop/api-single/
+
+# Caches & logs
+.cache/
+coverage/
+*.log
+
+# Environment & secrets (keep .env.example tracked)
 .env
 .env.local
+.env.*
+!.env.example
+
+# Local runtime data
 uploads/
 data/
 chroma_data/
-*.log
-apps/desktop/release/
-apps/desktop/api-single/
+
+# OS files
+.DS_Store
+Thumbs.db
