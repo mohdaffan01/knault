@@ -1,0 +1,229 @@
+{
+  "schema_version": "1.0",
+  "severity": {
+    "critical": "Confirmed security exposure, data loss risk, broken auth, destructive migration risk, or production-breaking behavior.",
+    "high": "Likely bug, integrity issue, architecture violation affecting feature work, or missing critical validation.",
+    "medium": "Maintainability, consistency, performance, or testability issue with clear cost.",
+    "low": "Style, naming, documentation, or small cleanup issue."
+  },
+  "areas": {
+    "database": [
+      "single schema source of truth",
+      "normalized transactional schema unless denormalization is justified",
+      "consistent primary and foreign key naming",
+      "constraints for required, unique, and bounded values",
+      "indexes aligned with frequent reads and joins",
+      "safe migration and rollback or forward-fix plan"
+    ],
+    "backend": [
+      "thin transport layer",
+      "business logic isolated from framework edges",
+      "data access isolated from UI/controllers",
+      "no needless abstraction or pass-through wrappers",
+      "dead code removed",
+      "tests cover business rules and critical flows"
+    ],
+    "frontend": [
+      "consistent design system and tokens",
+      "no duplicate core UI components without reason",
+      "framework logic belongs in composables, hooks, services, stores, or utilities rather than bloated pages/components",
+      "accessible semantic controls",
+      "responsive layouts without overlap",
+      "clear loading, empty, error, and success states",
+      "API usage follows project data-loading conventions"
+    ],
+    "security": [
+      "no secrets or credentials committed to code",
+      "authentication and authorization enforced server-side",
+      "external input validated at boundaries",
+      "SQL, shell, template, and HTML injection risks avoided",
+      "sensitive data not leaked in responses, logs, or errors",
+      "dependencies reviewed for high and critical vulnerabilities"
+    ],
+    "http_api": [
+      "method matches operation semantics",
+      "resource-oriented URL design",
+      "consistent status codes",
+      "validated inputs",
+      "stable response and error shapes",
+      "server-side authorization"
+    ],
+    "graphql": [
+      "schema models domain capabilities rather than leaking database tables directly",
+      "nullability is intentional and consistent",
+      "queries are side-effect free and mutations return useful payloads",
+      "resolvers stay thin and delegate business logic",
+      "authorization is enforced server-side",
+      "N+1 query risks are prevented",
+      "list fields are paginated or bounded",
+      "client operations use generated types when available"
+    ],
+    "utilities": [
+      "shared helpers have clear ownership and purpose",
+      "no duplicate utilities for the same behavior",
+      "no custom implementation when a built-in or installed library already solves it well",
+      "wrappers add policy, type safety, observability, or error mapping",
+      "dead utility exports removed",
+      "business-critical utilities tested"
+    ],
+    "testing": [
+      "critical business and user flows covered",
+      "regression tests added for fixed bugs",
+      "tests assert behavior rather than private implementation details",
+      "database and migration risks covered where relevant",
+      "flaky or skipped tests have an owner and reason"
+    ],
+    "performance": [
+      "list endpoints and queries are bounded or paginated",
+      "N+1 query patterns avoided",
+      "payloads contain only needed fields",
+      "expensive frontend renders avoided",
+      "caching has clear invalidation rules",
+      "slow external or background work is not blocking requests unnecessarily"
+    ],
+    "observability": [
+      "important flows have useful logs without sensitive data",
+      "errors are not swallowed silently",
+      "request or correlation IDs are preserved where supported",
+      "critical jobs and external calls expose failures",
+      "metrics and alerts map to user impact or operational risk"
+    ],
+    "delivery": [
+      "configuration is explicit per environment",
+      "secrets are not committed",
+      "CI runs the project's required quality checks",
+      "database migrations are deploy-safe or clearly flagged",
+      "feature flags have owners and cleanup plans",
+      "deployments do not depend on hidden manual steps"
+    ],
+    "project_context": [
+      "target architecture decisions are recorded as ADRs",
+      "project docs guide future agents without duplicating code",
+      "known legacy gaps are tracked in a migration backlog",
+      "audit inventory records health score, formula, and trend",
+      "drift report verifies docs against current code",
+      "CI quality gate checks diffs against accepted project context"
+    ],
+    "mobile": [
+      "platform conventions followed",
+      "permissions match actual data and feature use",
+      "offline and poor-network states handled",
+      "sensitive tokens not stored unsafely",
+      "release steps documented"
+    ],
+    "accessibility": [
+      "semantic controls used",
+      "keyboard and focus behavior works",
+      "labels and accessible names present",
+      "contrast and zoom/reflow supported",
+      "dynamic UI does not hide critical information from assistive tech"
+    ],
+    "i18n": [
+      "user-facing strings extracted",
+      "locale-aware formatting used",
+      "plurals and translated sentences handled safely",
+      "RTL and text expansion considered when relevant",
+      "translation keys are not missing or stale"
+    ],
+    "privacy": [
+      "PII collection minimized",
+      "PII not leaked to logs, analytics, URLs, errors, or client payloads",
+      "retention, deletion, export, and consent behavior documented",
+      "sensitive access restricted",
+      "data sharing with external services is intentional"
+    ],
+    "analytics": [
+      "events have owner, purpose, and schema",
+      "event names are consistent",
+      "duplicate events avoided",
+      "PII is not sent in event payloads",
+      "critical funnels are covered"
+    ],
+    "background_jobs": [
+      "jobs are idempotent or deduplicated",
+      "retry and dead-letter behavior defined",
+      "failures are observable",
+      "batch sizes are bounded",
+      "schedules are documented and environment-aware"
+    ],
+    "ai_safety": [
+      "model inputs and outputs are bounded",
+      "tools with side effects require approval",
+      "prompt injection and untrusted retrieval are considered",
+      "sensitive data sent to models is minimized",
+      "evals cover important model behavior"
+    ],
+    "infrastructure": [
+      "infrastructure is declarative where practical",
+      "IAM follows least privilege",
+      "network exposure is narrow",
+      "secrets are managed outside repo/images",
+      "backups, rollback, and environment parity are considered"
+    ],
+    "documentation": [
+      "setup instructions are current",
+      "environment variables are documented",
+      "API and architecture docs match code",
+      "known legacy exceptions are marked",
+      "docs are concise enough to be used"
+    ],
+    "multi_tenancy": [
+      "tenant scope enforced on every relevant read and write",
+      "tenant-aware uniqueness and indexes used where needed",
+      "tenant context carried safely through jobs and webhooks",
+      "cache keys include tenant scope when needed",
+      "cross-tenant admin access is explicit and auditable"
+    ],
+    "payments": [
+      "payment mutations are idempotent",
+      "webhooks are verified and duplicate-safe",
+      "billing state is reconciled with provider state",
+      "refunds, cancellations, trials, and invoices have clear state transitions",
+      "raw payment data is not stored unsafely"
+    ],
+    "notifications": [
+      "unsubscribe and preferences respected",
+      "notification sends are retryable and observable",
+      "duplicate sends prevented for critical messages",
+      "templates are traceable",
+      "PII and secrets are not exposed in message content"
+    ],
+    "data_import_export": [
+      "imports validate before mutating data",
+      "bulk operations report row-level failures",
+      "imports are idempotent or deduplicated where needed",
+      "file size and processing limits are bounded",
+      "exports enforce authorization and privacy"
+    ],
+    "api_compatibility": [
+      "breaking changes are versioned or deprecated",
+      "response and error shapes remain compatible with known clients",
+      "enum, nullability, and field changes are reviewed for compatibility",
+      "deprecations have migration path and sunset plan",
+      "critical contracts have tests"
+    ],
+    "developer_experience": [
+      "setup commands work from a clean checkout",
+      "environment variables and local services are documented",
+      "scripts are discoverable and consistent",
+      "seed/test data is safe and reproducible",
+      "debugging and common troubleshooting paths are documented"
+    ]
+  },
+  "finding_shape": {
+    "id": "short-stable-id",
+    "area": "database|backend|frontend|mobile|http_api|graphql|security|privacy|accessibility|i18n|analytics|background_jobs|ai_safety|infrastructure|documentation|multi_tenancy|payments|notifications|data_import_export|api_compatibility|developer_experience|utilities|testing|performance|observability|delivery|project_context|cross_stack",
+    "severity": "critical|high|medium|low",
+    "title": "concise problem statement",
+    "evidence": [
+      {
+        "path": "file path",
+        "line": "line number when available",
+        "detail": "what was observed"
+      }
+    ],
+    "impact": "why this matters",
+    "recommendation": "smallest practical fix",
+    "validation": "test, migration check, lint, typecheck, or manual verification"
+  }
+}
