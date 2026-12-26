@@ -35,7 +35,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build workspaces
-        run: pnpm build
+        run: pnpm --filter @knowledge-vault/shared build && pnpm --filter @knowledge-vault/api build && pnpm --filter @knowledge-vault/web build
 
       - name: Type-check application code
         run: pnpm typecheck

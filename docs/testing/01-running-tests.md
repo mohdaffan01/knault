@@ -8,8 +8,11 @@ All automated tests run via **Vitest** across both workspaces (`apps/api` and `a
 
 | Scope | Command | Purpose |
 | --- | --- | --- |
+| Full verify pipeline | `pnpm verify` | Build (`shared`, `api`, `web`) + `typecheck` + `typecheck:test` + `pnpm test` |
 | All tests (`api` + `web`) | `pnpm test` | Run both API and frontend Vitest suites |
-| API (`apps/api`) | `pnpm --filter @knowledge-vault/api test` | Run API Vitest suite (`--pool=forks --fileParallelism=false`) |
+| App typecheck | `pnpm typecheck` | Type-check app code (`api` + `web`) without emitting |
+| Test typecheck | `pnpm typecheck:test` | Type-check test code (`api` + `web`) via `tsconfig.test.json` |
+| API (`apps/api`) | `pnpm --filter @knowledge-vault/api test` | Run API Vitest suite (configured in `apps/api/vitest.config.ts`) |
 | API watch | `pnpm --filter @knowledge-vault/api test:watch` | Run API Vitest in watch mode |
 | API coverage | `pnpm --filter @knowledge-vault/api test:coverage` | Run API Vitest with v8 coverage report |
 | Frontend (`apps/web`) | `pnpm --filter @knowledge-vault/web test` | Run frontend Vitest suite (`vitest run`) |
@@ -48,8 +51,8 @@ All automated tests run via **Vitest** across both workspaces (`apps/api` and `a
 
 ## CI Workflow
 
-`.github/workflows/ci.yml` runs on every push and pull request to `main`:
+`.github/workflows/ci.yml` uses `.nvmrc` (Node `24`), `permissions: contents: read`, `concurrency` cancellation, and `timeout-minutes: 15`, running on every push and pull request to `main`:
 1. `pnpm install --frozen-lockfile`
-2. `pnpm build`
-3. `pnpm --filter @knowledge-vault/api exec tsc --noEmit` & `pnpm --filter @knowledge-vault/web typecheck:test`
+2. Build `shared`, `api`, and `web` (skips `apps/desktop` Windows packaging)
+3. `pnpm typecheck` & `pnpm typecheck:test`
 4. `pnpm test`
