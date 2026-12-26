@@ -30,7 +30,13 @@ Backend/RAG unit tests run offline via Node's built-in test runner (`node --test
 | Test File | Env | Tests | Covers |
 | --- | --- | --- | --- |
 | `apps/web/src/features/documents/uploadValidation.test.ts` | node | 6 | Extension validation, legacy `.ppt` error priority, deduplication |
+| `apps/web/src/features/documents/UploadModal.test.tsx` | jsdom | 4 | Folder mode toggle, `initialFolderId`, file errors/removal, exact `onUpload` payload |
+| `apps/web/src/features/graph/parsePdfBlocks.test.ts` | node | 4 | Dividers, headings, normalized bullets, lists, code, pipe & aligned tables |
+| `apps/web/src/features/graph/graphLayout.test.ts` | node | 4 | Auto-collapse threshold, column layout, orphan roots, popover z-index |
+| `apps/web/src/features/graph/StickyNoteComposer.test.tsx` | jsdom | 3 | Empty guard, color selection, trimmed submit, `Ctrl+Enter` & saving state |
+| `apps/web/src/features/auth/useAuthSession.test.tsx` | jsdom | 2 | `localStorage` restore/corruption handling, email/Google login, logout |
+| `apps/web/src/features/auth/AuthPage.test.tsx` | jsdom | 3 | Mode toggle, password visibility, validation, submit/Google/forgot handlers |
 | `apps/web/src/features/notes/MakeNotesModal.test.tsx` | jsdom | 5 | Conditional offline banner, custom prompt trim/submit, generating guards, reset |
 | `apps/web/src/components/SettingsModal.test.tsx` | jsdom | 4 | Tab/modal state, mocked API status/save/select payloads, quota & `.env` guards |
 
-**Latest verified frontend run:** `15/15 passing` (3 files, `typecheck:test` passing, 2026-12-26).
+**Latest verified frontend run:** `35/35 passing` (9 files, `typecheck:test` passing, 2026-12-26).
