@@ -9,7 +9,10 @@
     "dev:desktop": "pnpm --filter @knowledge-vault/web build && pnpm --filter @knowledge-vault/api build && pnpm --filter @knowledge-vault/desktop start",
     "build:desktop": "pnpm --filter @knowledge-vault/shared build && pnpm --filter @knowledge-vault/api build && pnpm --filter @knowledge-vault/web build && node apps/desktop/bundle-api.mjs && pnpm --filter @knowledge-vault/desktop dist",
     "build": "pnpm -r build",
+    "typecheck": "pnpm --filter @knowledge-vault/api typecheck && pnpm --filter @knowledge-vault/web typecheck",
+    "typecheck:test": "pnpm --filter @knowledge-vault/api typecheck:test && pnpm --filter @knowledge-vault/web typecheck:test",
     "test": "pnpm --filter @knowledge-vault/api test && pnpm --filter @knowledge-vault/web test",
+    "verify": "pnpm build && pnpm typecheck && pnpm typecheck:test && pnpm test",
     "start:api": "pnpm --filter @knowledge-vault/api start"
   },
   "keywords": [],

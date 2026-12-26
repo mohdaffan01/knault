@@ -6,9 +6,17 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - name: Checkout
@@ -20,7 +28,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 24
+          node-version-file: .nvmrc
           cache: pnpm
 
       - name: Install dependencies
@@ -29,10 +37,11 @@ jobs:
       - name: Build workspaces
         run: pnpm build
 
-      - name: Type-check API and Web tests
-        run: |
-          pnpm --filter @knowledge-vault/api exec tsc --noEmit
-          pnpm --filter @knowledge-vault/web typecheck:test
+      - name: Type-check application code
+        run: pnpm typecheck
+
+      - name: Type-check test code
+        run: pnpm typecheck:test
 
       - name: Run all tests
         run: pnpm test

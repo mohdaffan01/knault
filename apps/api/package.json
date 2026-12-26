@@ -7,9 +7,11 @@
     "dev": "tsx watch src/index.ts",
     "build": "tsc",
     "start": "node dist/index.js",
-    "test": "vitest run --pool=forks --fileParallelism=false",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "typecheck:test": "tsc -p tsconfig.test.json --noEmit",
+    "test": "vitest run",
     "test:watch": "vitest",
-    "test:coverage": "vitest run --pool=forks --fileParallelism=false --coverage"
+    "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
     "@knowledge-vault/shared": "workspace:*",
