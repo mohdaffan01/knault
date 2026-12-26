@@ -1,16 +1,19 @@
 # 01 — Running Tests
 
-All unit tests run offline via Node's built-in test runner (`node --test tests/*.test.mjs`) with zero AI API calls.
+Backend/RAG unit tests run offline via Node's built-in test runner (`node --test tests/*.test.mjs`) with zero AI API calls. Frontend unit tests run in `apps/web` via Vitest and jsdom (no Testing Library).
 
-*Last checked: 2026-12-25*
+*Last checked: 2026-12-26*
 
-## Command
+## Commands
 
-```bash
-pnpm test
-```
+| Scope | Command | Purpose |
+| --- | --- | --- |
+| Backend / RAG | `pnpm test` | Run offline Node.js unit tests in `tests/*.test.mjs` |
+| Frontend (`apps/web`) | `pnpm --filter @knowledge-vault/web test` | Run Vitest suite once (`vitest run`) |
+| Frontend watch | `pnpm --filter @knowledge-vault/web test:watch` | Run Vitest in watch mode |
+| Frontend typecheck | `pnpm --filter @knowledge-vault/web typecheck:test` | Type-check tests via `apps/web/tsconfig.test.json` |
 
-## Test Suite Map
+## Backend Test Suite Map
 
 | Test File | Tests | Covers |
 | --- | --- | --- |
@@ -22,4 +25,12 @@ pnpm test
 | `tests/ragPipeline.test.mjs` | 1 | End-to-end offline document pipeline (zero AI calls) |
 | `tests/vectorStore.test.mjs` | 1 | Local vector upsert, search, persistence, and delete |
 
-**Latest verified run:** `15/15 passing` (~1.5s, 2026-12-25).
+## Frontend Test Suite Map (`apps/web/src/`)
+
+| Test File | Env | Tests | Covers |
+| --- | --- | --- | --- |
+| `apps/web/src/features/documents/uploadValidation.test.ts` | node | 6 | Extension validation, legacy `.ppt` error priority, deduplication |
+| `apps/web/src/features/notes/MakeNotesModal.test.tsx` | jsdom | 5 | Conditional offline banner, custom prompt trim/submit, generating guards, reset |
+| `apps/web/src/components/SettingsModal.test.tsx` | jsdom | 4 | Tab/modal state, mocked API status/save/select payloads, quota & `.env` guards |
+
+**Latest verified frontend run:** `15/15 passing` (3 files, `typecheck:test` passing, 2026-12-26).
