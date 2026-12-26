@@ -10,7 +10,7 @@
 | Backend API | `apps/api/src/` | Express REST routes, local JSON/file stores, RAG pipeline, Groq/Gemini clients |
 | Web Frontend | `apps/web/src/` | React 19 + Vite + Tailwind + React Flow mind-map UI, theme, shortcuts |
 | Desktop Wrapper | `apps/desktop/` | Electron shell spawning bundled single-file API (`api-single/server.cjs`) |
-| Tests | `tests/` | Offline `node --test` unit tests targeting built RAG and notes logic |
+| Tests | `apps/api/src/__tests__/`, `apps/web/src/**/*.test.*` | Vitest suites for RAG, API routes/stores, and frontend components/helpers |
 
 ## Document → Knowledge Graph Pipeline
 

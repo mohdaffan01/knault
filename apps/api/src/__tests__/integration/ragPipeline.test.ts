@@ -1,22 +1,29 @@
-import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import test from 'node:test';
-import { RagSystem } from '../apps/api/dist/rag/pipeline.js';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { RagSystem } from '../../rag/pipeline.js';
 
-test('RagSystem processes a Markdown document fully offline with zero AI API calls', async () => {
-  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kv-rag-test-'));
-  const vectorPath = path.join(tmpDir, 'vectors.json');
+describe('RagSystem offline pipeline', () => {
+  let tmpDir: string;
 
-  try {
+  beforeEach(() => {
+    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kv-rag-test-'));
+  });
+
+  afterEach(() => {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  });
+
+  it('processes a Markdown document fully offline with zero AI API calls', async () => {
+    const vectorPath = path.join(tmpDir, 'vectors.json');
     const rag = new RagSystem({
       mode: 'local',
       localStorePath: vectorPath,
       geminiApiKey: '', // Explicitly disabled — zero AI calls
     });
 
-    assert.equal(rag.aiEnabled, false);
+    expect(rag.aiEnabled).toBe(false);
 
     const sampleMd = Buffer.from(
       [
@@ -38,20 +45,18 @@ test('RagSystem processes a Markdown document fully offline with zero AI API cal
       fileBuffer: sampleMd,
     });
 
-    assert.equal(result.graphSource, 'heading-parser');
-    assert.equal(result.storedInChroma, true);
-    assert.equal(result.pageCount, 1);
-    assert.ok(result.chunkCount >= 1);
-    assert.ok(result.nodes.length >= 4);
-    assert.equal(result.edges.length, result.nodes.length - 1);
+    expect(result.graphSource).toBe('heading-parser');
+    expect(result.storedInChroma).toBe(true);
+    expect(result.pageCount).toBe(1);
+    expect(result.chunkCount).toBeGreaterThanOrEqual(1);
+    expect(result.nodes.length).toBeGreaterThanOrEqual(4);
+    expect(result.edges).toHaveLength(result.nodes.length - 1);
 
     const matches = await rag.search('context switching CPU state', {
       folderId: 'folder-os',
       topK: 3,
     });
-    assert.ok(matches.length >= 1);
-    assert.match(matches[0].text, /Context switching/i);
-  } finally {
-    fs.rmSync(tmpDir, { recursive: true, force: true });
-  }
+    expect(matches.length).toBeGreaterThanOrEqual(1);
+    expect(matches[0].text).toMatch(/Context switching/i);
+  });
 });

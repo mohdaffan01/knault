@@ -1,6 +1,6 @@
 # 01 — Running Tests
 
-Backend/RAG unit tests run offline via Node's built-in test runner (`node --test tests/*.test.mjs`) with zero AI API calls. Frontend unit tests run in `apps/web` via Vitest and jsdom (no Testing Library).
+All automated tests run via **Vitest** across both workspaces (`apps/api` and `apps/web`) with zero real external AI API calls. The legacy root `tests/*.test.mjs` suite has been migrated into `apps/api/src/__tests__/`.
 
 *Last checked: 2026-12-26*
 
@@ -8,22 +8,29 @@ Backend/RAG unit tests run offline via Node's built-in test runner (`node --test
 
 | Scope | Command | Purpose |
 | --- | --- | --- |
-| Backend / RAG | `pnpm test` | Run offline Node.js unit tests in `tests/*.test.mjs` |
-| Frontend (`apps/web`) | `pnpm --filter @knowledge-vault/web test` | Run Vitest suite once (`vitest run`) |
-| Frontend watch | `pnpm --filter @knowledge-vault/web test:watch` | Run Vitest in watch mode |
+| All tests (`api` + `web`) | `pnpm test` | Run both API and frontend Vitest suites |
+| API (`apps/api`) | `pnpm --filter @knowledge-vault/api test` | Run API Vitest suite (`--pool=forks --fileParallelism=false`) |
+| API watch | `pnpm --filter @knowledge-vault/api test:watch` | Run API Vitest in watch mode |
+| API coverage | `pnpm --filter @knowledge-vault/api test:coverage` | Run API Vitest with v8 coverage report |
+| Frontend (`apps/web`) | `pnpm --filter @knowledge-vault/web test` | Run frontend Vitest suite (`vitest run`) |
+| Frontend watch | `pnpm --filter @knowledge-vault/web test:watch` | Run frontend Vitest in watch mode |
 | Frontend typecheck | `pnpm --filter @knowledge-vault/web typecheck:test` | Type-check tests via `apps/web/tsconfig.test.json` |
 
-## Backend Test Suite Map
+## API & RAG Test Suite Map (`apps/api/src/__tests__/`)
 
 | Test File | Tests | Covers |
 | --- | --- | --- |
-| `tests/chunker.test.mjs` | 2 | Metadata preservation and empty-page skipping |
-| `tests/embedder.test.mjs` | 2 | Deterministic L2-normalized local hash embeddings |
-| `tests/extractor.test.mjs` | 5 | Supported extensions, Markdown/TXT/PPTX parsing, legacy `.ppt` rejection |
-| `tests/hierarchy.test.mjs` | 2 | Multi-level heading graph and sibling grouping fallback |
-| `tests/notes.test.mjs` | 2 | Filename slugify and offline Markdown note generation |
-| `tests/ragPipeline.test.mjs` | 1 | End-to-end offline document pipeline (zero AI calls) |
-| `tests/vectorStore.test.mjs` | 1 | Local vector upsert, search, persistence, and delete |
+| `src/__tests__/lib/chunkerAndTree.test.ts` | 4 | `chunkPages`, `finalizeTree`, and `slugifyFilename` |
+| `src/__tests__/lib/embedder.test.ts` | 2 | Deterministic L2-normalized local hash embeddings |
+| `src/__tests__/lib/extractor.test.ts` | 5 | Supported extensions, Markdown/TXT/PPTX parsing, legacy `.ppt` rejection |
+| `src/__tests__/lib/hierarchy.test.ts` | 2 | Multi-level heading graph, noise filtering, sibling grouping fallback |
+| `src/__tests__/lib/noteGenerator.test.ts` | 2 | Filename slugify and offline structured Markdown note generation |
+| `src/__tests__/services/stores.test.ts` | 3 | Isolated temp-workspace persistence for `VaultStore`, `StickyNoteStore`, `CreatedNoteStore` |
+| `src/__tests__/services/vectorStore.test.ts` | 1 | Local vector upsert, folder-scoped search, persistence, and delete |
+| `src/__tests__/routes/settings.routes.test.ts` | 1 | `GET`/`POST /api/settings/api-key` masking, save, select, remove |
+| `src/__tests__/routes/notes.routes.test.ts` | 2 | `404` checks and offline `direct` note generation without external fetch |
+| `src/__tests__/integration/notesFlow.test.ts` | 1 | End-to-end create, list, download, delete, and post-delete `404` flow |
+| `src/__tests__/integration/ragPipeline.test.ts` | 1 | End-to-end offline document pipeline (zero AI calls) |
 
 ## Frontend Test Suite Map (`apps/web/src/`)
 
@@ -39,4 +46,10 @@ Backend/RAG unit tests run offline via Node's built-in test runner (`node --test
 | `apps/web/src/features/notes/MakeNotesModal.test.tsx` | jsdom | 5 | Conditional offline banner, custom prompt trim/submit, generating guards, reset |
 | `apps/web/src/components/SettingsModal.test.tsx` | jsdom | 4 | Tab/modal state, mocked API status/save/select payloads, quota & `.env` guards |
 
-**Latest verified frontend run:** `35/35 passing` (9 files, `typecheck:test` passing, 2026-12-26).
+## CI Workflow
+
+`.github/workflows/ci.yml` runs on every push and pull request to `main`:
+1. `pnpm install --frozen-lockfile`
+2. `pnpm build`
+3. `pnpm --filter @knowledge-vault/api exec tsc --noEmit` & `pnpm --filter @knowledge-vault/web typecheck:test`
+4. `pnpm test`

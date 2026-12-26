@@ -1,16 +1,23 @@
-import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import test from 'node:test';
-import { LocalHashEmbedder } from '../apps/api/dist/rag/embedder.js';
-import { LocalVectorStore } from '../apps/api/dist/rag/localVectorStore.js';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { LocalHashEmbedder } from '../../rag/embedder.js';
+import { LocalVectorStore } from '../../rag/localVectorStore.js';
 
-test('LocalVectorStore supports upsert, folder-scoped search, persistence, and delete', async () => {
-  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kv-vec-test-'));
-  const filePath = path.join(tmpDir, 'vectors.json');
+describe('LocalVectorStore', () => {
+  let tmpDir: string;
 
-  try {
+  beforeEach(() => {
+    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kv-vec-test-'));
+  });
+
+  afterEach(() => {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  });
+
+  it('supports upsert, folder-scoped search, persistence, and delete', async () => {
+    const filePath = path.join(tmpDir, 'vectors.json');
     const embedder = new LocalHashEmbedder(128);
     const store = new LocalVectorStore(filePath);
 
@@ -60,17 +67,15 @@ test('LocalVectorStore supports upsert, folder-scoped search, persistence, and d
     const queryVec = await embedder.embedText('database transactions ACID');
     const dbmsMatches = await store.search(queryVec, { folderId: 'dbms', topK: 2 });
 
-    assert.equal(dbmsMatches.length, 2);
-    assert.equal(dbmsMatches[0].id, 'c1');
-    assert.ok(dbmsMatches.every((m) => m.metadata.folderId === 'dbms'));
+    expect(dbmsMatches).toHaveLength(2);
+    expect(dbmsMatches[0].id).toBe('c1');
+    expect(dbmsMatches.every((m) => m.metadata.folderId === 'dbms')).toBe(true);
 
     // Reload from disk to verify persistence
     const reloaded = new LocalVectorStore(filePath);
     await reloaded.deleteByDocument('doc-1');
     const afterDelete = await reloaded.search(queryVec, { folderId: 'dbms', topK: 5 });
-    assert.equal(afterDelete.length, 1);
-    assert.equal(afterDelete[0].id, 'c2');
-  } finally {
-    fs.rmSync(tmpDir, { recursive: true, force: true });
-  }
+    expect(afterDelete).toHaveLength(1);
+    expect(afterDelete[0].id).toBe('c2');
+  });
 });

@@ -18,7 +18,8 @@ Compact repository rules for fast, low-token AI-assisted development.
 | `apps/web/src/styles/` | Web styles | Tailwind theme, light/dark variables, React Flow overrides |
 | `apps/desktop/` | Desktop wrapper | Electron main/preload scripts and esbuild single-file API bundler (`bundle-api.mjs`) |
 | `docker/` | Containers | Nginx config for `Dockerfile.web` (`Dockerfile.api` & `docker-compose.yml` at root) |
-| `tests/` | Unit tests | Fast offline Node.js tests (`node --test tests/*.test.mjs`, zero AI calls) |
+| `apps/api/src/__tests__/` | API & RAG tests | Vitest suite covering RAG pipeline, helpers, stores, HTTP routes, and integration flows |
+| `apps/web/src/**/*.test.*` | Web tests | Co-located Vitest + jsdom unit tests (no Testing Library) |
 | `assets/` | README media | Product tour screenshots and HLD workflow diagram (`how-knault-works.svg`) |
 | `docs/` | Documentation | Topic-based numbered docs with compact Markdown tables |
 
@@ -29,7 +30,7 @@ Compact repository rules for fast, low-token AI-assisted development.
 | `pnpm dev:api` | Start Express API dev server (`http://localhost:5000`) |
 | `pnpm dev:web` | Start Vite web dev server (`http://localhost:5173`) |
 | `pnpm dev:desktop` | Build web + API and launch Electron locally |
-| `pnpm test` | Run all 15 offline unit tests (~1.5s, zero AI calls) |
+| `pnpm test` | Run all Vitest unit & integration tests across `api` and `web` (zero AI calls) |
 | `pnpm build` | Build all workspaces (`shared`, `api`, `web`) |
 | `pnpm --filter @knowledge-vault/web build` | Type-check and build web frontend only |
 | `pnpm --filter @knowledge-vault/api build` | Build API backend only |

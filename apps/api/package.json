@@ -6,7 +6,10 @@
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "build": "tsc",
-    "start": "node dist/index.js"
+    "start": "node dist/index.js",
+    "test": "vitest run --pool=forks --fileParallelism=false",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --pool=forks --fileParallelism=false --coverage"
   },
   "dependencies": {
     "@knowledge-vault/shared": "workspace:*",
@@ -24,7 +27,9 @@
     "@types/express": "^5.0.6",
     "@types/multer": "^2.3.0",
     "@types/node": "^26.6.12",
+    "@vitest/coverage-v8": "^5.1.2",
     "tsx": "^4.23.16",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
   }
 }

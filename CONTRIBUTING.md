@@ -17,7 +17,7 @@ knowledge-vault/
 ├── docker/             # Nginx config for Docker web container
 ├── assets/             # README screenshots & HLD workflow diagram
 ├── docs/               # Topic-based project documentation
-├── tests/              # Automated Node.js test suite (offline, zero AI calls)
+├── .github/workflows/  # CI workflow (build, typecheck, and Vitest on push/PR)
 ├── Dockerfile.api
 ├── Dockerfile.web
 └── docker-compose.yml

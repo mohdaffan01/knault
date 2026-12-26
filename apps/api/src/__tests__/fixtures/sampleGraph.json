@@ -1,0 +1,30 @@
+{
+  "folderName": "Operating Systems",
+  "document": {
+    "id": "doc-os-1",
+    "name": "os-unit-1.pdf",
+    "size": 2048,
+    "pageCount": 2,
+    "chunkCount": 2,
+    "status": "ready",
+    "uploadedAt": "2026-01-01T00:00:00.000Z"
+  },
+  "pages": [
+    {
+      "pageNumber": 1,
+      "text": "1. Process Scheduling\nCPU scheduling chooses which ready process executes next.",
+      "lines": [
+        { "text": "1. Process Scheduling", "fontSize": 16, "pageNumber": 1 },
+        { "text": "CPU scheduling chooses which ready process executes next.", "fontSize": 12, "pageNumber": 1 }
+      ]
+    },
+    {
+      "pageNumber": 2,
+      "text": "2. Deadlocks\nA deadlock occurs when processes wait cyclically for resources.",
+      "lines": [
+        { "text": "2. Deadlocks", "fontSize": 16, "pageNumber": 2 },
+        { "text": "A deadlock occurs when processes wait cyclically for resources.", "fontSize": 12, "pageNumber": 2 }
+      ]
+    }
+  ]
+}
