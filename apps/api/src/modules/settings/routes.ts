@@ -2,15 +2,26 @@ import path from 'node:path';
 import { Router } from 'express';
 import type { Request, Response } from 'express';
 import { readJsonFileSafe, writeJsonFileAtomic } from '../../lib/jsonFile.js';
+import {
+  DEFAULT_OLLAMA_BASE_URL,
+  DEFAULT_OLLAMA_MODEL,
+  normalizeOllamaBaseUrl,
+} from '../../rag/ollamaClient.js';
 import type { AiProvider, RagSystem } from '../../rag/pipeline.js';
 
 interface StoredSettings {
   provider?: AiProvider;
   geminiApiKey?: string;
   groqApiKey?: string;
+  ollamaBaseUrl?: string;
+  ollamaModel?: string;
 }
 
 const SETTINGS_FILE = path.resolve(process.cwd(), 'data', 'settings.json');
+
+function isAiProvider(value: unknown): value is AiProvider {
+  return value === 'gemini' || value === 'groq' || value === 'ollama';
+}
 
 export function loadStoredSettings(): StoredSettings {
   const parsed = readJsonFileSafe<Partial<StoredSettings> | null>(
@@ -20,22 +31,25 @@ export function loadStoredSettings(): StoredSettings {
   );
   if (!parsed || typeof parsed !== 'object') return {};
   return {
-    provider:
-      parsed.provider === 'groq' || parsed.provider === 'gemini'
-        ? parsed.provider
-        : undefined,
+    provider: isAiProvider(parsed.provider) ? parsed.provider : undefined,
     geminiApiKey:
       typeof parsed.geminiApiKey === 'string'
         ? parsed.geminiApiKey.trim()
         : '',
     groqApiKey:
       typeof parsed.groqApiKey === 'string' ? parsed.groqApiKey.trim() : '',
+    ollamaBaseUrl:
+      typeof parsed.ollamaBaseUrl === 'string'
+        ? (normalizeOllamaBaseUrl(parsed.ollamaBaseUrl) ?? '')
+        : '',
+    ollamaModel:
+      typeof parsed.ollamaModel === 'string' ? parsed.ollamaModel.trim() : '',
   };
 }
 
 function saveSettingsToDisk(settings: StoredSettings): void {
   const clean: StoredSettings = {};
-  if (settings.provider === 'groq' || settings.provider === 'gemini') {
+  if (isAiProvider(settings.provider)) {
     clean.provider = settings.provider;
   }
   if (settings.geminiApiKey?.trim()) {
@@ -43,6 +57,12 @@ function saveSettingsToDisk(settings: StoredSettings): void {
   }
   if (settings.groqApiKey?.trim()) {
     clean.groqApiKey = settings.groqApiKey.trim();
+  }
+  if (settings.ollamaBaseUrl?.trim()) {
+    clean.ollamaBaseUrl = settings.ollamaBaseUrl.trim();
+  }
+  if (settings.ollamaModel?.trim()) {
+    clean.ollamaModel = settings.ollamaModel.trim();
   }
   writeJsonFileAtomic(SETTINGS_FILE, clean, true, {
     dirMode: 0o700,
@@ -58,7 +78,12 @@ function maskKey(key: string): string {
 
 export function createSettingsRouter(
   ragSystem: RagSystem,
-  envKeys: { geminiApiKey: string; groqApiKey: string },
+  envKeys: {
+    geminiApiKey: string;
+    groqApiKey: string;
+    ollamaBaseUrl?: string;
+    ollamaModel?: string;
+  },
 ): Router {
   const router = Router();
 
@@ -66,11 +91,14 @@ export function createSettingsRouter(
     const stored = loadStoredSettings();
     const userGemini = stored.geminiApiKey?.trim() ?? '';
     const userGroq = stored.groqApiKey?.trim() ?? '';
+    const userOllamaUrl = stored.ollamaBaseUrl?.trim() ?? '';
     const envGemini = envKeys.geminiApiKey.trim();
     const envGroq = envKeys.groqApiKey.trim();
+    const envOllamaUrl = envKeys.ollamaBaseUrl?.trim() ?? '';
 
     const geminiQuota = ragSystem.quotaState.gemini;
     const groqQuota = ragSystem.quotaState.groq;
+    const ollamaQuota = ragSystem.quotaState.ollama;
 
     const gemini = userGemini
       ? {
@@ -132,13 +160,48 @@ export function createSettingsRouter(
             quotaAt: null,
           };
 
+    const ollama = userOllamaUrl
+      ? {
+          hasKey: true,
+          source: 'user' as const,
+          maskedKey: userOllamaUrl,
+          baseUrl: userOllamaUrl,
+          model: ragSystem.ollamaModel,
+          quotaExceeded: ollamaQuota.exceeded,
+          quotaMessage: ollamaQuota.message,
+          quotaAt: ollamaQuota.at,
+        }
+      : envOllamaUrl
+        ? {
+            hasKey: true,
+            source: 'env' as const,
+            maskedKey: envOllamaUrl,
+            baseUrl: envOllamaUrl,
+            model: ragSystem.ollamaModel,
+            quotaExceeded: ollamaQuota.exceeded,
+            quotaMessage: ollamaQuota.message,
+            quotaAt: ollamaQuota.at,
+          }
+        : {
+            hasKey: false,
+            source: 'none' as const,
+            maskedKey: '',
+            baseUrl: '',
+            model: ragSystem.ollamaModel,
+            quotaExceeded: false,
+            quotaMessage: null,
+            quotaAt: null,
+          };
+
     const provider = ragSystem.activeProvider;
-    const active = provider === 'groq' ? groq : gemini;
+    const active =
+      provider === 'groq' ? groq : provider === 'ollama' ? ollama : gemini;
 
     return {
       provider,
       gemini,
       groq,
+      ollama,
       hasKey: active.hasKey,
       source: active.source,
       maskedKey: active.maskedKey,
@@ -157,12 +220,14 @@ export function createSettingsRouter(
     const body = (req.body ?? {}) as {
       provider?: unknown;
       apiKey?: unknown;
+      baseUrl?: unknown;
+      model?: unknown;
       action?: unknown;
     };
 
-    if (body.provider !== 'gemini' && body.provider !== 'groq') {
+    if (!isAiProvider(body.provider)) {
       res.status(400).json({
-        error: "Invalid provider. Expected 'gemini' or 'groq'.",
+        error: "Invalid provider. Expected 'gemini', 'groq', or 'ollama'.",
       });
       return;
     }
@@ -181,15 +246,55 @@ export function createSettingsRouter(
     if (action === 'select') {
       stored.provider = targetProvider;
     } else if (action === 'remove') {
-      if (targetProvider === 'groq') {
+      if (targetProvider === 'ollama') {
+        stored.ollamaBaseUrl = '';
+        stored.ollamaModel = '';
+        if (stored.provider === 'ollama') {
+          stored.provider =
+            stored.groqApiKey || envKeys.groqApiKey ? 'groq' : 'gemini';
+        }
+      } else if (targetProvider === 'groq') {
         stored.groqApiKey = '';
-        if (stored.provider === 'groq') stored.provider = 'gemini';
+        if (stored.provider === 'groq') {
+          stored.provider =
+            stored.geminiApiKey || envKeys.geminiApiKey
+              ? 'gemini'
+              : stored.ollamaBaseUrl || envKeys.ollamaBaseUrl
+                ? 'ollama'
+                : 'gemini';
+        }
       } else {
         stored.geminiApiKey = '';
-        if (stored.provider === 'gemini' && (stored.groqApiKey || envKeys.groqApiKey)) {
-          stored.provider = 'groq';
+        if (stored.provider === 'gemini') {
+          stored.provider =
+            stored.groqApiKey || envKeys.groqApiKey
+              ? 'groq'
+              : stored.ollamaBaseUrl || envKeys.ollamaBaseUrl
+                ? 'ollama'
+                : 'gemini';
         }
       }
+    } else if (targetProvider === 'ollama') {
+      const rawUrl =
+        typeof body.baseUrl === 'string'
+          ? body.baseUrl
+          : typeof body.apiKey === 'string'
+            ? body.apiKey
+            : '';
+      const normalizedUrl = normalizeOllamaBaseUrl(rawUrl);
+      if (!normalizedUrl) {
+        res.status(400).json({
+          error: `baseUrl must be a valid http:// or https:// URL when saving Ollama (e.g. ${DEFAULT_OLLAMA_BASE_URL}).`,
+        });
+        return;
+      }
+      const nextModel =
+        typeof body.model === 'string' && body.model.trim()
+          ? body.model.trim()
+          : stored.ollamaModel || envKeys.ollamaModel?.trim() || DEFAULT_OLLAMA_MODEL;
+      stored.ollamaBaseUrl = normalizedUrl;
+      stored.ollamaModel = nextModel;
+      stored.provider = 'ollama';
     } else {
       const apiKey = typeof body.apiKey === 'string' ? body.apiKey.trim() : '';
       if (!apiKey) {
@@ -210,6 +315,10 @@ export function createSettingsRouter(
     saveSettingsToDisk(stored);
     const nextGeminiKey = stored.geminiApiKey?.trim() || envKeys.geminiApiKey.trim();
     const nextGroqKey = stored.groqApiKey?.trim() || envKeys.groqApiKey.trim();
+    const nextOllamaUrl =
+      stored.ollamaBaseUrl?.trim() || envKeys.ollamaBaseUrl?.trim() || '';
+    const nextOllamaModel =
+      stored.ollamaModel?.trim() || envKeys.ollamaModel?.trim() || DEFAULT_OLLAMA_MODEL;
     // Only update keys that actually changed so switching provider preserves the other provider's quota state.
     if (nextGeminiKey !== ragSystem.geminiApiKey) {
       ragSystem.setGeminiApiKey(nextGeminiKey);
@@ -217,8 +326,19 @@ export function createSettingsRouter(
     if (nextGroqKey !== ragSystem.groqApiKey) {
       ragSystem.setGroqApiKey(nextGroqKey);
     }
+    if (
+      nextOllamaUrl !== ragSystem.ollamaBaseUrl ||
+      nextOllamaModel !== ragSystem.ollamaModel
+    ) {
+      ragSystem.setOllamaConfig(nextOllamaUrl, nextOllamaModel);
+    }
     ragSystem.setAiProvider(
-      stored.provider ?? (ragSystem.groqApiKey && !ragSystem.geminiApiKey ? 'groq' : 'gemini'),
+      stored.provider ??
+        (ragSystem.groqApiKey && !ragSystem.geminiApiKey
+          ? 'groq'
+          : ragSystem.ollamaBaseUrl && !ragSystem.geminiApiKey && !ragSystem.groqApiKey
+            ? 'ollama'
+            : 'gemini'),
     );
 
     res.json(buildStatus());

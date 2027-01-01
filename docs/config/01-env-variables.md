@@ -13,9 +13,11 @@ Loaded in `apps/api/src/config/env.ts` (`apps/api/.env` first, then root `../../
 | `CHROMA_COLLECTION` | API | `knowledge_vault_chunks` | ChromaDB collection name | `apps/api/src/config/env.ts:35` |
 | `CORS_ORIGIN` | API | `http://localhost:5173` | Allowed frontend origin | `apps/api/src/config/env.ts:36` |
 | `ALLOW_NULL_ORIGIN` | API | `false` | Allow `Origin: null` (set to `true` by Electron main process) | `apps/api/src/config/env.ts:37` |
-| `AI_PROVIDER` | API | auto / `gemini` | Active provider (`groq` or `gemini`); auto-selects whichever key is present | `apps/api/src/config/env.ts:17` |
-| `GROQ_API_KEY` | API | `""` | Optional Groq API key (`gsk_...`) | `apps/api/src/config/env.ts:13` |
-| `GROQ_MODEL` | API | `openai/gpt-oss-120b` | Primary Groq model (pool rotates 3 models on `429`) | `apps/api/src/config/env.ts:41` |
-| `GEMINI_API_KEY` | API | `""` | Optional Google Gemini API key | `apps/api/src/config/env.ts:9` |
-| `GEMINI_MODEL` | API | `gemini-3.5-flash-lite` | Default Gemini model | `apps/api/src/config/env.ts:39` |
+| `AI_PROVIDER` | API | auto / `gemini` | Active provider (`groq`, `gemini`, or `ollama`); auto-selects whichever is configured | `apps/api/src/config/env.ts` |
+| `GROQ_API_KEY` | API | `""` | Optional Groq API key (`gsk_...`) | `apps/api/src/config/env.ts` |
+| `GROQ_MODEL` | API | `openai/gpt-oss-120b` | Primary Groq model (pool rotates 3 models on `429`) | `apps/api/src/config/env.ts` |
+| `GEMINI_API_KEY` | API | `""` | Optional Google Gemini API key | `apps/api/src/config/env.ts` |
+| `GEMINI_MODEL` | API | `gemini-3.5-flash-lite` | Default Gemini model | `apps/api/src/config/env.ts` |
+| `OLLAMA_BASE_URL` | API | `""` | Optional local Ollama server URL (e.g. `http://127.0.0.1:11434`) | `apps/api/src/config/env.ts` |
+| `OLLAMA_MODEL` | API | `llama3.2` | Default Ollama model when `ollama` provider is active | `apps/api/src/config/env.ts` |
 | `VITE_OFFLINE_DESKTOP` | Web | unset | Set to `true` to bypass web auth/landing for desktop builds | `apps/web/src/config/appMode.ts` |

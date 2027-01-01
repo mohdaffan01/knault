@@ -1,5 +1,9 @@
 import path from 'node:path';
 import dotenv from 'dotenv';
+import {
+  DEFAULT_OLLAMA_MODEL,
+  normalizeOllamaBaseUrl,
+} from '../rag/ollamaClient.js';
 
 // Load local apps/api/.env before monorepo root .env because dotenv defaults to override: false.
 // Precedence: shell/process env > apps/api/.env > monorepo root ../../.env.
@@ -14,16 +18,25 @@ const rawGroqKey = process.env.GROQ_API_KEY?.trim() ?? '';
 const groqApiKey =
   rawGroqKey && rawGroqKey !== 'your_groq_api_key' ? rawGroqKey : '';
 
+const rawOllamaUrl = process.env.OLLAMA_BASE_URL?.trim() ?? '';
+const ollamaBaseUrl = rawOllamaUrl
+  ? (normalizeOllamaBaseUrl(rawOllamaUrl) ?? '')
+  : '';
+
 const rawProvider = process.env.AI_PROVIDER?.trim().toLowerCase();
 const aiProvider = (
-  groqApiKey && !geminiApiKey
-    ? 'groq'
-    : geminiApiKey && !groqApiKey
-      ? 'gemini'
-      : rawProvider === 'groq'
-        ? 'groq'
-        : 'gemini'
-) as 'gemini' | 'groq';
+  rawProvider === 'ollama'
+    ? 'ollama'
+    : groqApiKey && !geminiApiKey
+      ? 'groq'
+      : geminiApiKey && !groqApiKey
+        ? 'gemini'
+        : ollamaBaseUrl && !groqApiKey && !geminiApiKey
+          ? 'ollama'
+          : rawProvider === 'groq'
+            ? 'groq'
+            : 'gemini'
+) as 'gemini' | 'groq' | 'ollama';
 
 const parsedPort = Number(process.env.PORT || 5000);
 const port =
@@ -45,5 +58,7 @@ export const env = {
   geminiModel: process.env.GEMINI_MODEL?.trim() || 'gemini-3.5-flash-lite',
   groqApiKey,
   groqModel: process.env.GROQ_MODEL?.trim() || 'openai/gpt-oss-120b',
+  ollamaBaseUrl,
+  ollamaModel: process.env.OLLAMA_MODEL?.trim() || DEFAULT_OLLAMA_MODEL,
   aiProvider,
 };

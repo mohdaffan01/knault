@@ -160,4 +160,79 @@ describe('settings routes', () => {
       expect(status.groq.maskedKey).toBe('gsk_••••••••9999');
     });
   });
+
+  it('saves, validates, selects, and removes local Ollama settings without affecting API keys', async () => {
+    const { createSettingsRouter } = await import('../../modules/settings/routes.js');
+    const { RagSystem } = await import('../../rag/pipeline.js');
+
+    const ragSystem = new RagSystem({
+      mode: 'local',
+      geminiApiKey: '',
+      groqApiKey: 'gsk_keepMe1234',
+      aiProvider: 'groq',
+    });
+    const app = buildTestApp(
+      createSettingsRouter(ragSystem, {
+        geminiApiKey: '',
+        groqApiKey: '',
+      }),
+    );
+
+    await withTestServer(app, async (baseUrl) => {
+      // Reject non-HTTP(S) URL
+      const badUrlRes = await fetch(`${baseUrl}/api/settings/api-key`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          provider: 'ollama',
+          baseUrl: 'javascript:alert(1)',
+          action: 'save',
+        }),
+      });
+      expect(badUrlRes.status).toBe(400);
+
+      // Save valid Ollama config
+      const saveRes = await fetch(`${baseUrl}/api/settings/api-key`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          provider: 'ollama',
+          baseUrl: 'http://127.0.0.1:11434/',
+          model: 'mistral',
+          action: 'save',
+        }),
+      });
+      expect(saveRes.status).toBe(200);
+      const saved = (await saveRes.json()) as {
+        provider: string;
+        hasKey: boolean;
+        model: string;
+        ollama: { hasKey: boolean; source: string; baseUrl: string; model: string };
+      };
+      expect(saved.provider).toBe('ollama');
+      expect(saved.hasKey).toBe(true);
+      expect(saved.model).toBe('mistral');
+      expect(saved.ollama).toMatchObject({
+        hasKey: true,
+        source: 'user',
+        baseUrl: 'http://127.0.0.1:11434',
+        model: 'mistral',
+      });
+
+      // Remove Ollama config -> falls back to Groq when configured
+      const removeRes = await fetch(`${baseUrl}/api/settings/api-key`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ provider: 'ollama', action: 'remove' }),
+      });
+      expect(removeRes.status).toBe(200);
+      const removed = (await removeRes.json()) as {
+        provider: string;
+        ollama: { hasKey: boolean; source: string };
+      };
+      expect(removed.ollama.hasKey).toBe(false);
+      expect(removed.ollama.source).toBe('none');
+      expect(removed.provider).toBe('groq');
+    });
+  });
 });

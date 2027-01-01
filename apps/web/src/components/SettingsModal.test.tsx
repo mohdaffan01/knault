@@ -40,7 +40,15 @@ function makeStatus(overrides: Partial<ApiKeyStatus> = {}): ApiKeyStatus {
     model: 'gemini-2.0-flash',
   };
   const provider = overrides.provider ?? 'groq';
-  const active = provider === 'groq' ? groq : gemini;
+  const ollama = overrides.ollama ?? {
+    hasKey: false,
+    source: 'none' as const,
+    maskedKey: '',
+    baseUrl: '',
+    model: 'llama3.2',
+  };
+  const active =
+    provider === 'ollama' ? ollama : provider === 'groq' ? groq : gemini;
   return {
     provider,
     hasKey: active.hasKey,
@@ -50,6 +58,7 @@ function makeStatus(overrides: Partial<ApiKeyStatus> = {}): ApiKeyStatus {
     quotaExceeded: overrides.quotaExceeded ?? false,
     groq,
     gemini,
+    ollama,
   };
 }
 
@@ -274,5 +283,68 @@ describe('SettingsModal', () => {
       window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     });
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('configures local Ollama URL and model without requiring an API key', async () => {
+    mockedFetchStatus.mockResolvedValueOnce(
+      makeStatus({
+        provider: 'groq',
+        ollama: {
+          hasKey: false,
+          source: 'none',
+          maskedKey: '',
+          baseUrl: '',
+          model: 'llama3.2',
+        },
+      }),
+    );
+    mockedSaveApiKey.mockResolvedValueOnce(
+      makeStatus({
+        provider: 'ollama',
+        ollama: {
+          hasKey: true,
+          source: 'user',
+          maskedKey: 'http://127.0.0.1:11434',
+          baseUrl: 'http://127.0.0.1:11434',
+          model: 'mistral',
+        },
+      }),
+    );
+
+    await renderModal();
+
+    await act(async () => {
+      findButton(container, 'API Key').click();
+    });
+
+    await act(async () => {
+      findButton(container, 'Ollama (Local)').click();
+    });
+
+    const urlInput = container.querySelector<HTMLInputElement>('#ollama-base-url-input');
+    const modelInput = container.querySelector<HTMLInputElement>('#ollama-model-input');
+    const form = container.querySelector('form');
+    expect(urlInput).not.toBeNull();
+    expect(modelInput).not.toBeNull();
+    expect(form).not.toBeNull();
+
+    await act(async () => {
+      setValue(urlInput!, 'http://127.0.0.1:11434');
+      setValue(modelInput!, 'mistral');
+    });
+
+    await act(async () => {
+      form!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      await Promise.resolve();
+    });
+
+    expect(mockedSaveApiKey).toHaveBeenCalledWith({
+      provider: 'ollama',
+      baseUrl: 'http://127.0.0.1:11434',
+      model: 'mistral',
+      action: 'save',
+    });
+    expect(container.textContent).toContain('Ollama configuration saved and activated.');
+    expect(container.textContent).toContain('http://127.0.0.1:11434');
   });
 });

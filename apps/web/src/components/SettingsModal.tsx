@@ -107,6 +107,8 @@ export function SettingsModal({
               <ApiKeyTab
                 selectedProvider={apiKey.selectedProvider}
                 apiKeyInput={apiKey.apiKeyInput}
+                ollamaUrlInput={apiKey.ollamaUrlInput}
+                ollamaModelInput={apiKey.ollamaModelInput}
                 showKey={apiKey.showKey}
                 status={apiKey.status}
                 providerStatus={apiKey.providerStatus}
@@ -116,6 +118,8 @@ export function SettingsModal({
                 feedback={apiKey.feedback}
                 onSelectProvider={(prov) => void apiKey.handleSelectProvider(prov)}
                 onApiKeyInputChange={apiKey.setApiKeyInput}
+                onOllamaUrlChange={apiKey.setOllamaUrlInput}
+                onOllamaModelChange={apiKey.setOllamaModelInput}
                 onToggleShowKey={() => apiKey.setShowKey((prev) => !prev)}
                 onSaveKey={(e) => void apiKey.handleSaveKey(e)}
                 onClearKey={() => void apiKey.handleClearKey()}

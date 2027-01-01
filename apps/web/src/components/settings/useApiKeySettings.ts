@@ -6,12 +6,22 @@ import {
   type ApiKeyStatus,
 } from '../../lib/api';
 
+const DEFAULT_OLLAMA_BASE_URL = 'http://127.0.0.1:11434';
+const DEFAULT_OLLAMA_MODEL = 'llama3.2';
+
+function labelForProvider(provider: AiProvider): string {
+  if (provider === 'ollama') return 'Ollama';
+  return provider === 'groq' ? 'Groq' : 'Gemini';
+}
+
 export function useApiKeySettings(
   isOpen: boolean,
   onQuotaStatusChange?: (exceeded: boolean) => void,
 ) {
   const [selectedProvider, setSelectedProvider] = useState<AiProvider>('groq');
   const [apiKeyInput, setApiKeyInput] = useState('');
+  const [ollamaUrlInput, setOllamaUrlInput] = useState(DEFAULT_OLLAMA_BASE_URL);
+  const [ollamaModelInput, setOllamaModelInput] = useState(DEFAULT_OLLAMA_MODEL);
   const [showKey, setShowKey] = useState(false);
   const [status, setStatus] = useState<ApiKeyStatus | null>(null);
   const [isLoadingStatus, setIsLoadingStatus] = useState(false);
@@ -35,6 +45,8 @@ export function useApiKeySettings(
         if (!cancelled) {
           setStatus(res);
           setSelectedProvider(res.provider || 'groq');
+          if (res.ollama?.baseUrl) setOllamaUrlInput(res.ollama.baseUrl);
+          if (res.ollama?.model) setOllamaModelInput(res.ollama.model);
           onQuotaStatusChange?.(Boolean(res.quotaExceeded));
         }
       })
@@ -50,11 +62,56 @@ export function useApiKeySettings(
   }, [isOpen]);
 
   const providerStatus =
-    selectedProvider === 'groq' ? status?.groq : status?.gemini;
-  const providerLabel = selectedProvider === 'groq' ? 'Groq' : 'Gemini';
+    selectedProvider === 'ollama'
+      ? status?.ollama
+      : selectedProvider === 'groq'
+        ? status?.groq
+        : status?.gemini;
+  const providerLabel = labelForProvider(selectedProvider);
 
   const handleSaveKey = async (e: FormEvent) => {
     e.preventDefault();
+    if (selectedProvider === 'ollama') {
+      const trimmedUrl = ollamaUrlInput.trim();
+      const trimmedModel = ollamaModelInput.trim() || DEFAULT_OLLAMA_MODEL;
+      if (!trimmedUrl) {
+        setFeedback({
+          type: 'error',
+          message: 'Please enter a valid Ollama base URL (e.g. http://127.0.0.1:11434).',
+        });
+        return;
+      }
+      setIsSaving(true);
+      setFeedback(null);
+      try {
+        const updated = await saveAiApiKey({
+          provider: 'ollama',
+          baseUrl: trimmedUrl,
+          model: trimmedModel,
+          action: 'save',
+        });
+        setStatus(updated);
+        if (updated.ollama?.baseUrl) setOllamaUrlInput(updated.ollama.baseUrl);
+        if (updated.ollama?.model) setOllamaModelInput(updated.ollama.model);
+        onQuotaStatusChange?.(Boolean(updated.quotaExceeded));
+        setFeedback({
+          type: 'success',
+          message: 'Ollama configuration saved and activated.',
+        });
+      } catch (err) {
+        setFeedback({
+          type: 'error',
+          message:
+            err instanceof Error
+              ? err.message
+              : 'Failed to save Ollama configuration.',
+        });
+      } finally {
+        setIsSaving(false);
+      }
+      return;
+    }
+
     const trimmed = apiKeyInput.trim();
     if (!trimmed) {
       setFeedback({
@@ -94,7 +151,12 @@ export function useApiKeySettings(
     setApiKeyInput('');
     setShowKey(false);
     setFeedback(null);
-    const nextStatus = next === 'groq' ? status?.groq : status?.gemini;
+    const nextStatus =
+      next === 'ollama'
+        ? status?.ollama
+        : next === 'groq'
+          ? status?.groq
+          : status?.gemini;
     if (nextStatus?.hasKey && status?.provider !== next) {
       try {
         const updated = await saveAiApiKey({ provider: next, action: 'select' });
@@ -102,7 +164,7 @@ export function useApiKeySettings(
         onQuotaStatusChange?.(Boolean(updated.quotaExceeded));
         setFeedback({
           type: 'success',
-          message: `Switched active AI provider to ${next === 'groq' ? 'Groq' : 'Gemini'}.`,
+          message: `Switched active AI provider to ${labelForProvider(next)}.`,
         });
       } catch (err) {
         setFeedback({
@@ -118,9 +180,15 @@ export function useApiKeySettings(
 
   const handleClearKey = async () => {
     if (providerStatus?.source === 'env') {
+      const envVar =
+        selectedProvider === 'ollama'
+          ? 'OLLAMA_BASE_URL'
+          : selectedProvider === 'groq'
+            ? 'GROQ_API_KEY'
+            : 'GEMINI_API_KEY';
       setFeedback({
         type: 'error',
-        message: `This key is loaded from server apps/api/.env. Clear ${selectedProvider === 'groq' ? 'GROQ_API_KEY' : 'GEMINI_API_KEY'} there to remove it.`,
+        message: `This setting is loaded from server apps/api/.env. Clear ${envVar} there to remove it.`,
       });
       return;
     }
@@ -135,13 +203,19 @@ export function useApiKeySettings(
       onQuotaStatusChange?.(Boolean(updated.quotaExceeded));
       setApiKeyInput('');
       const nextStatus =
-        selectedProvider === 'groq' ? updated.groq : updated.gemini;
+        selectedProvider === 'ollama'
+          ? updated.ollama
+          : selectedProvider === 'groq'
+            ? updated.groq
+            : updated.gemini;
       setFeedback({
         type: 'success',
         message:
-          nextStatus.source === 'env'
-            ? `Custom ${providerLabel} key removed. Reverted to server .env key.`
-            : `${providerLabel} API key removed.`,
+          nextStatus?.source === 'env'
+            ? `Custom ${providerLabel} setting removed. Reverted to server .env setting.`
+            : selectedProvider === 'ollama'
+              ? 'Ollama configuration removed.'
+              : `${providerLabel} API key removed.`,
       });
     } catch (err) {
       setFeedback({
@@ -157,6 +231,10 @@ export function useApiKeySettings(
     selectedProvider,
     apiKeyInput,
     setApiKeyInput,
+    ollamaUrlInput,
+    setOllamaUrlInput,
+    ollamaModelInput,
+    setOllamaModelInput,
     showKey,
     setShowKey,
     status,

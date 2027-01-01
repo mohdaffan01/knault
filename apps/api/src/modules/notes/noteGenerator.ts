@@ -6,6 +6,7 @@ import type {
   SubjectFolder,
 } from '@knowledge-vault/shared';
 import { callGroqChat } from '../../rag/groqClient.js';
+import { callOllamaChat } from '../../rag/ollamaClient.js';
 
 const FALLBACK_MODELS = [
   'gemini-3.5-flash',
@@ -228,9 +229,18 @@ export async function generateMarkdownNote(input: {
   customPrompt?: string;
   geminiApiKey?: string;
   geminiModel?: string;
-  provider?: 'gemini' | 'groq';
+  ollamaBaseUrl?: string;
+  provider?: 'gemini' | 'groq' | 'ollama';
 }): Promise<{ note: GeneratedNote; aiError?: string }> {
-  const { folder, node, content, geminiApiKey, geminiModel, provider } = input;
+  const {
+    folder,
+    node,
+    content,
+    geminiApiKey,
+    geminiModel,
+    ollamaBaseUrl,
+    provider,
+  } = input;
   const style: NoteStyle =
     input.style === 'short' ||
     input.style === 'detailed' ||
@@ -243,7 +253,10 @@ export async function generateMarkdownNote(input: {
   let source: 'gemini' | 'document-structured' = 'document-structured';
   let aiError: string | undefined;
 
-  if (style !== 'direct' && geminiApiKey && content.sectionContent.trim()) {
+  const hasCredential =
+    provider === 'ollama' ? Boolean(ollamaBaseUrl) : Boolean(geminiApiKey);
+
+  if (style !== 'direct' && hasCredential && content.sectionContent.trim()) {
     try {
       const prompt = buildDocumentOnlyPrompt(
         folder.name,
@@ -252,8 +265,22 @@ export async function generateMarkdownNote(input: {
         style,
         customPrompt,
       );
-      if (provider === 'groq') {
-        const res = await callGroqChat(geminiApiKey, prompt, {
+      if (provider === 'ollama') {
+        const res = await callOllamaChat(ollamaBaseUrl!, prompt, {
+          model: geminiModel,
+          jsonMode: false,
+          maxTokens: 8192,
+        });
+        if (res.status !== 200 || !res.text) {
+          throw new Error(res.errorMessage ?? 'Ollama note generation failed.');
+        }
+        const cleaned = stripOuterMarkdownFence(res.text).trim();
+        if (!cleaned) {
+          throw new Error('Ollama returned empty notes.');
+        }
+        markdown = cleaned;
+      } else if (provider === 'groq') {
+        const res = await callGroqChat(geminiApiKey!, prompt, {
           model: geminiModel,
           jsonMode: false,
           maxTokens: 8192,
@@ -269,13 +296,13 @@ export async function generateMarkdownNote(input: {
       } else {
         markdown = await generateMarkdownWithGemini(
           prompt,
-          geminiApiKey,
+          geminiApiKey!,
           geminiModel || 'gemini-3.5-flash-lite',
         );
       }
       source = 'gemini';
     } catch (err) {
-      aiError = err instanceof Error ? err.message : 'Gemini note generation failed.';
+      aiError = err instanceof Error ? err.message : 'AI note generation failed.';
       markdown = buildFallbackMarkdown(folder, node, content);
     }
   } else {

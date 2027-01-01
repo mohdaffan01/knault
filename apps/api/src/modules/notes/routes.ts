@@ -83,6 +83,7 @@ export function createNotesRouter(
         customPrompt,
         geminiApiKey: ragSystem.activeApiKey || undefined,
         geminiModel: ragSystem.activeModel,
+        ollamaBaseUrl: ragSystem.activeBaseUrl,
         provider: ragSystem.activeProvider,
       });
 

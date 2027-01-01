@@ -15,9 +15,10 @@ import type {
 } from './types.js';
 
 import { DEFAULT_GROQ_MODEL } from './groqClient.js';
+import { DEFAULT_OLLAMA_MODEL } from './ollamaClient.js';
 
 export type VectorStoreMode = 'local' | 'chroma';
-export type AiProvider = 'gemini' | 'groq';
+export type AiProvider = 'gemini' | 'groq' | 'ollama';
 
 export interface RagSystemConfig {
   mode?: VectorStoreMode;
@@ -30,6 +31,8 @@ export interface RagSystemConfig {
   geminiModel?: string;
   groqApiKey?: string;
   groqModel?: string;
+  ollamaBaseUrl?: string;
+  ollamaModel?: string;
   aiProvider?: AiProvider;
 }
 
@@ -62,10 +65,13 @@ export class RagSystem {
   public readonly geminiModel: string;
   public groqApiKey: string;
   public readonly groqModel: string;
+  public ollamaBaseUrl: string;
+  public ollamaModel: string;
   public aiProvider: AiProvider;
   public quotaState: Record<AiProvider, ProviderQuotaState> = {
     gemini: { exceeded: false, message: null, at: null },
     groq: { exceeded: false, message: null, at: null },
+    ollama: { exceeded: false, message: null, at: null },
   };
 
   constructor(config: RagSystemConfig = {}) {
@@ -74,8 +80,15 @@ export class RagSystem {
     this.geminiModel = config.geminiModel?.trim() || 'gemini-3.5-flash-lite';
     this.groqApiKey = config.groqApiKey?.trim() ?? '';
     this.groqModel = config.groqModel?.trim() || DEFAULT_GROQ_MODEL;
+    this.ollamaBaseUrl = config.ollamaBaseUrl?.trim() ?? '';
+    this.ollamaModel = config.ollamaModel?.trim() || DEFAULT_OLLAMA_MODEL;
     this.aiProvider =
-      config.aiProvider ?? (this.groqApiKey && !this.geminiApiKey ? 'groq' : 'gemini');
+      config.aiProvider ??
+      (this.groqApiKey && !this.geminiApiKey
+        ? 'groq'
+        : this.ollamaBaseUrl && !this.geminiApiKey && !this.groqApiKey
+          ? 'ollama'
+          : 'gemini');
 
     if (config.vectorStore) {
       this.vectorStore = config.vectorStore;
@@ -90,22 +103,34 @@ export class RagSystem {
   }
 
   get activeProvider(): AiProvider {
+    if (this.aiProvider === 'ollama' && this.ollamaBaseUrl) return 'ollama';
     if (this.aiProvider === 'groq' && this.groqApiKey) return 'groq';
     if (this.aiProvider === 'gemini' && this.geminiApiKey) return 'gemini';
     if (this.groqApiKey) return 'groq';
+    if (this.ollamaBaseUrl) return 'ollama';
     return 'gemini';
   }
 
   get activeApiKey(): string {
+    if (this.activeProvider === 'ollama') return '';
     return this.activeProvider === 'groq' ? this.groqApiKey : this.geminiApiKey;
   }
 
+  get activeBaseUrl(): string | undefined {
+    return this.activeProvider === 'ollama' && this.ollamaBaseUrl
+      ? this.ollamaBaseUrl
+      : undefined;
+  }
+
   get activeModel(): string {
+    if (this.activeProvider === 'ollama') return this.ollamaModel;
     return this.activeProvider === 'groq' ? this.groqModel : this.geminiModel;
   }
 
   get aiEnabled(): boolean {
-    return Boolean(this.activeApiKey);
+    return this.activeProvider === 'ollama'
+      ? Boolean(this.ollamaBaseUrl)
+      : Boolean(this.activeApiKey);
   }
 
   setGeminiApiKey(apiKey: string): void {
@@ -116,6 +141,14 @@ export class RagSystem {
   setGroqApiKey(apiKey: string): void {
     this.groqApiKey = apiKey.trim();
     this.clearQuotaError('groq');
+  }
+
+  setOllamaConfig(baseUrl: string, model?: string): void {
+    this.ollamaBaseUrl = baseUrl.trim();
+    if (model !== undefined) {
+      this.ollamaModel = model.trim() || DEFAULT_OLLAMA_MODEL;
+    }
+    this.clearQuotaError('ollama');
   }
 
   setAiProvider(provider: AiProvider): void {
@@ -177,7 +210,7 @@ export class RagSystem {
     let aiError: string | undefined;
     let graph: { nodes: RagPipelineOutput['nodes']; edges: RagPipelineOutput['edges'] };
 
-    if (this.activeApiKey) {
+    if (this.aiEnabled) {
       try {
         graph = await buildGeminiHierarchy(
           pages,
@@ -189,6 +222,7 @@ export class RagSystem {
           },
           {
             apiKey: this.activeApiKey,
+            baseUrl: this.activeBaseUrl,
             model: this.activeModel,
             provider: this.activeProvider,
           },
@@ -197,7 +231,7 @@ export class RagSystem {
         this.clearQuotaError(this.activeProvider);
       } catch (error) {
         aiError =
-          error instanceof Error ? error.message : 'Gemini extraction failed.';
+          error instanceof Error ? error.message : 'AI extraction failed.';
         this.recordAiResult(this.activeProvider, aiError);
         graph = buildHeadingGraph(pages, {
           folderId: input.folderId,

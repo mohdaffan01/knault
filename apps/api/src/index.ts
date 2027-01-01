@@ -48,6 +48,8 @@ const ragSystem = new RagSystem({
   geminiModel: env.geminiModel,
   groqApiKey: storedSettings.groqApiKey || env.groqApiKey,
   groqModel: env.groqModel,
+  ollamaBaseUrl: storedSettings.ollamaBaseUrl || env.ollamaBaseUrl,
+  ollamaModel: storedSettings.ollamaModel || env.ollamaModel,
   aiProvider: storedSettings.provider || env.aiProvider,
 });
 
@@ -58,6 +60,8 @@ app.use(
   createSettingsRouter(ragSystem, {
     geminiApiKey: env.geminiApiKey,
     groqApiKey: env.groqApiKey,
+    ollamaBaseUrl: env.ollamaBaseUrl,
+    ollamaModel: env.ollamaModel,
   }),
 );
 
@@ -66,10 +70,12 @@ app.use(errorHandler);
 
 app.listen(env.port, env.host, () => {
   const aiLabel = !ragSystem.aiEnabled
-    ? 'Heading Parser (set GROQ_API_KEY or GEMINI_API_KEY for AI graph)'
-    : ragSystem.activeProvider === 'groq'
-      ? `Groq (${ragSystem.groqModel})`
-      : `Gemini (${ragSystem.geminiModel})`;
+    ? 'Heading Parser (set GROQ_API_KEY, GEMINI_API_KEY, or OLLAMA_BASE_URL for AI graph)'
+    : ragSystem.activeProvider === 'ollama'
+      ? `Ollama (${ragSystem.ollamaModel} @ ${ragSystem.ollamaBaseUrl})`
+      : ragSystem.activeProvider === 'groq'
+        ? `Groq (${ragSystem.groqModel})`
+        : `Gemini (${ragSystem.geminiModel})`;
   console.log(
     `Knowledge Vault API running at http://${env.host}:${env.port} (Vector Store: ${ragSystem.vectorStore.name}, Graph: ${aiLabel})`,
   );

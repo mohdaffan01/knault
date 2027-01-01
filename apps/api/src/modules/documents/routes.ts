@@ -273,6 +273,7 @@ export function createVaultRouter(
             ragSystem.aiEnabled
               ? {
                   apiKey: ragSystem.activeApiKey,
+                  baseUrl: ragSystem.activeBaseUrl,
                   model: ragSystem.activeModel,
                   provider: ragSystem.activeProvider,
                 }
@@ -326,6 +327,7 @@ export function createVaultRouter(
                 },
                 {
                   apiKey: ragSystem.activeApiKey,
+                  baseUrl: ragSystem.activeBaseUrl,
                   model: ragSystem.activeModel,
                   provider: ragSystem.activeProvider,
                 },
@@ -557,6 +559,7 @@ export function createVaultRouter(
               meta,
               {
                 apiKey: ragSystem.activeApiKey,
+                baseUrl: ragSystem.activeBaseUrl,
                 model: ragSystem.activeModel,
                 provider: ragSystem.activeProvider,
               },
@@ -566,6 +569,7 @@ export function createVaultRouter(
           } else if (docEntries.length === 1) {
             const out = await buildGeminiHierarchy(allPages, meta, {
               apiKey: ragSystem.activeApiKey,
+              baseUrl: ragSystem.activeBaseUrl,
               model: ragSystem.activeModel,
               provider: ragSystem.activeProvider,
             });
@@ -586,6 +590,7 @@ export function createVaultRouter(
                 },
                 {
                   apiKey: ragSystem.activeApiKey,
+                  baseUrl: ragSystem.activeBaseUrl,
                   model: ragSystem.activeModel,
                   provider: ragSystem.activeProvider,
                 },

@@ -3,6 +3,10 @@ import type {
   KnowledgeNode,
 } from '@knowledge-vault/shared';
 import { callGroqChat } from './groqClient.js';
+import {
+  callOllamaChat,
+  DEFAULT_OLLAMA_BASE_URL,
+} from './ollamaClient.js';
 import { finalizeTree, nodeTypeForLevel, sanitizeId } from './treeUtils.js';
 import type { ExtractedPage } from './types.js';
 
@@ -29,8 +33,9 @@ interface Pass1Item {
 
 export interface GeminiHierarchyOptions {
   apiKey: string;
+  baseUrl?: string;
   model?: string;
-  provider?: 'gemini' | 'groq';
+  provider?: 'gemini' | 'groq' | 'ollama';
 }
 
 const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
@@ -337,8 +342,33 @@ async function callGeminiWithRetry(
   prompt: string,
   label: string,
   maxOutputTokens = 8192,
-  provider?: 'gemini' | 'groq',
+  provider?: 'gemini' | 'groq' | 'ollama',
+  baseUrl?: string,
 ): Promise<AiTreeNode[]> {
+  if (provider === 'ollama') {
+    console.log(`[Ollama] ${label}...`);
+    const res = await callOllamaChat(baseUrl || DEFAULT_OLLAMA_BASE_URL, prompt, {
+      model: primaryModel,
+      jsonMode: true,
+      maxTokens: maxOutputTokens,
+    });
+    if (res.status !== 200 || !res.text) {
+      throw new Error(res.errorMessage ?? 'Ollama request failed.');
+    }
+    try {
+      const parsed = parseAiJson(res.text) as
+        | { children?: AiTreeNode[] }
+        | AiTreeNode[];
+      if (Array.isArray(parsed)) return parsed;
+      if (parsed && Array.isArray(parsed.children)) return parsed.children;
+      return [];
+    } catch (parseErr) {
+      throw new Error(
+        `Invalid JSON from Ollama (${res.modelUsed ?? primaryModel}): ${parseErr instanceof Error ? parseErr.message : String(parseErr)}`,
+      );
+    }
+  }
+
   if (provider === 'groq') {
     console.log(`[Groq] ${label}...`);
     const res = await callGroqChat(apiKey, prompt, {
@@ -484,7 +514,9 @@ export async function buildGeminiHierarchy(
   const maxPage = Math.max(...pages.map((p) => p.pageNumber), 1);
   const pageTextByNumber = buildPageTextMap(pages);
   const maxChars =
-    options.provider === 'groq' ? GROQ_MAX_BATCH_CHARS : MAX_BATCH_CHARS;
+    options.provider === 'groq' || options.provider === 'ollama'
+      ? GROQ_MAX_BATCH_CHARS
+      : MAX_BATCH_CHARS;
   const batches = buildPageBatches(pages, maxChars);
 
   // --- PASS 1: Extract rich outlines per batch ---
@@ -533,7 +565,12 @@ export async function buildGeminiHierarchy(
     const batchText = batch
       .map((page) => `[PAGE ${page.pageNumber}]\n${page.text.trim()}`)
       .join('\n\n');
-    const tag = options.provider === 'groq' ? 'Groq' : 'Gemini';
+    const tag =
+      options.provider === 'groq'
+        ? 'Groq'
+        : options.provider === 'ollama'
+          ? 'Ollama'
+          : 'Gemini';
     console.log(`[${tag}] Extracting ${batchLabel}...`);
     const prompt = buildPass1Prompt(meta.folderName, meta.documentName, batchText);
     const rawNodes = await callGeminiWithRetry(
@@ -541,8 +578,9 @@ export async function buildGeminiHierarchy(
       model,
       prompt,
       batchLabel,
-      options.provider === 'groq' ? 3500 : 8192,
+      options.provider === 'groq' || options.provider === 'ollama' ? 3500 : 8192,
       options.provider,
+      options.baseUrl,
     );
     pass1Roots.push(...registerPass1(rawNodes));
     if (options.provider === 'groq' && i < batches.length - 1) {
@@ -654,8 +692,9 @@ async function consolidatePass1Tree(
       model,
       buildPass2ConsolidationPrompt(meta.folderName, maxPage, outlineJson),
       `Pass2 Consolidation (${meta.documentName})`,
-      options.provider === 'groq' ? 4096 : 16384,
+      options.provider === 'groq' || options.provider === 'ollama' ? 4096 : 16384,
       options.provider,
+      options.baseUrl,
     );
   } catch (err) {
     console.warn(
@@ -971,7 +1010,11 @@ export async function mergeNewBatchIntoExistingGraph(
     children: batchRoots.map(toAiNode),
   };
 
-  if (options?.apiKey && existingL1.length > 0) {
+  const hasProvider =
+    options?.provider === 'ollama'
+      ? Boolean(options.baseUrl)
+      : Boolean(options?.apiKey);
+  if (hasProvider && options && existingL1.length > 0) {
     try {
       const outlineJson = JSON.stringify(toCompactOutline(batchRoots));
       const aiResult = await callGeminiWithRetry(
@@ -981,6 +1024,7 @@ export async function mergeNewBatchIntoExistingGraph(
         `Incremental Merge (${meta.folderName})`,
         12288,
         options.provider,
+        options.baseUrl,
       );
       if (aiResult.length === 1) {
         wrapper = aiResult[0];

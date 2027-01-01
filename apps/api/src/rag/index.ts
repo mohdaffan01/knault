@@ -15,6 +15,12 @@ export {
 } from './geminiHierarchy.js';
 export { finalizeTree } from './treeUtils.js';
 export { RagSystem } from './pipeline.js';
+export {
+  callOllamaChat,
+  DEFAULT_OLLAMA_BASE_URL,
+  DEFAULT_OLLAMA_MODEL,
+  normalizeOllamaBaseUrl,
+} from './ollamaClient.js';
 export type { VectorStoreMode, RagSystemConfig } from './pipeline.js';
 export type { AiTreeNode, GeminiHierarchyOptions } from './geminiHierarchy.js';
 export type {
