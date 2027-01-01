@@ -17,6 +17,10 @@ interface UseGraphFlowOptions {
   onCloseNotePopover: () => void;
 }
 
+/**
+ * Owns the collapsed state and turns the graph into React Flow nodes and edges.
+ * Also returns `collapsedIds`, `visibleIds` and `toggleCollapse` for keyboard navigation (#67).
+ */
 export function useGraphFlow({
   graph,
   nodeById,
@@ -142,5 +146,15 @@ export function useGraphFlow({
     [graph.edges, visibleIds, nodeColorMap, nodeById, selectedNodeId, colorOverrides],
   );
 
-  return { flowNodes, flowEdges, nodeColorMap, expandAncestors, expandAll, collapseAll };
+  return {
+    flowNodes,
+    flowEdges,
+    nodeColorMap,
+    collapsedIds,
+    visibleIds,
+    toggleCollapse,
+    expandAncestors,
+    expandAll,
+    collapseAll,
+  };
 }

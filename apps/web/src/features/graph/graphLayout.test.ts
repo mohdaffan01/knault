@@ -92,6 +92,10 @@ describe('computeMindMapLayout', () => {
       isNotePopoverOpen: true,
       notes: [sticky],
     });
+    expect(byId.get('root')?.ariaLabel).toBe('OS, expanded');
+    expect(byId.get('u1')?.ariaLabel).toBe('Processes, collapsed');
+    expect(byId.get('u2')?.ariaLabel).toBe('Memory');
+    expect(byId.get('u2')?.className).toContain('focus-visible:ring-');
     expect(byId.get('u2')?.data.isCompleted).toBe(true);
     expect(byId.get('u2')?.zIndex).toBe(1);
   });
