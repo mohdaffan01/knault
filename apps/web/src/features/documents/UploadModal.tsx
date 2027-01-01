@@ -4,7 +4,7 @@ import { UploadDropzone } from './UploadDropzone';
 import { UploadFileList } from './UploadFileList';
 import { UploadFolderPicker } from './UploadFolderPicker';
 import { mergeUniqueFiles, partitionIncomingFiles } from './uploadValidation';
-import { MAX_UPLOAD_FILES } from './uploadValidation';
+import {MAX_UPLOAD_FILES} from './uploadValidation';
 interface UploadModalProps {
   isOpen: boolean;
   folders: SubjectFolder[];
@@ -53,12 +53,17 @@ function UploadModalContent({
   }, [onClose]);
 
   const handleFilesAdded = (incoming: FileList | File[]) => {
-    const result = partitionIncomingFiles(incoming);
-    setError(result.error);
-    if (result.validFiles.length > 0) {
-      setFiles((prev) => mergeUniqueFiles(prev, result.validFiles));
-    }
-  };
+  const { validFiles, error: fileError } = partitionIncomingFiles(incoming);
+  const merged = mergeUniqueFiles(files, validFiles);
+
+  const limitError =
+    merged.length > MAX_UPLOAD_FILES
+      ? `You can upload up to ${MAX_UPLOAD_FILES} files at a time. Extra files were skipped.`
+      : null;
+
+  setFiles(merged.slice(0, MAX_UPLOAD_FILES));
+  setError([fileError, limitError].filter(Boolean).join(' ') || null);
+};
 
   const handleSubmit = () => {
     if (mode === 'new' && !newFolderName.trim()) {
