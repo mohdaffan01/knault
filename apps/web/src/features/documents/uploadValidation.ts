@@ -1,5 +1,6 @@
 import { ACCEPTED_EXTENSIONS } from '../../lib/format';
-
+const MAX_FILE_SIZE_BYTES = 25 * 1024 * 1024;
+export const MAX_UPLOAD_FILES = 15;
 export function partitionIncomingFiles(incoming: FileList | File[]): {
   validFiles: File[];
   error: string | null;
@@ -7,6 +8,7 @@ export function partitionIncomingFiles(incoming: FileList | File[]): {
   const list = Array.from(incoming);
   const validFiles: File[] = [];
   let rejectedCount = 0;
+  let oversizedCount = 0;
   let legacyPptCount = 0;
 
   for (const file of list) {
@@ -16,10 +18,12 @@ export function partitionIncomingFiles(incoming: FileList | File[]): {
       continue;
     }
     const isSupported = ACCEPTED_EXTENSIONS.some((ext) => lower.endsWith(ext));
-    if (isSupported) {
-      validFiles.push(file);
-    } else {
+    if (!isSupported) {
       rejectedCount += 1;
+    } else if (file.size > MAX_FILE_SIZE_BYTES) {
+      oversizedCount += 1;
+    } else {
+  validFiles.push(file);
     }
   }
 
@@ -28,6 +32,10 @@ export function partitionIncomingFiles(incoming: FileList | File[]): {
     error = 'Legacy binary .ppt is not supported directly. Please save as .pptx or .pdf.';
   } else if (rejectedCount > 0) {
     error = `Supported: PDF, MD, TXT, DOCX, PPTX. Skipped ${rejectedCount} unsupported file(s).`;
+  }
+  if (oversizedCount > 0) {
+  const sizeError = `Skipped ${oversizedCount} file(s) larger than 25 MB.`;
+  error = error ? `${error} ${sizeError}` : sizeError;
   }
 
   return { validFiles, error };

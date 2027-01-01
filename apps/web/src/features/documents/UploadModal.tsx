@@ -4,7 +4,7 @@ import { UploadDropzone } from './UploadDropzone';
 import { UploadFileList } from './UploadFileList';
 import { UploadFolderPicker } from './UploadFolderPicker';
 import { mergeUniqueFiles, partitionIncomingFiles } from './uploadValidation';
-
+import { MAX_UPLOAD_FILES } from './uploadValidation';
 interface UploadModalProps {
   isOpen: boolean;
   folders: SubjectFolder[];
