@@ -1,6 +1,9 @@
 import { ACCEPTED_EXTENSIONS } from '../../lib/format';
+
 const MAX_FILE_SIZE_BYTES = 25 * 1024 * 1024;
-export const MAX_UPLOAD_FILES = 15;
+const MAX_UPLOAD_FILES = 15;
+
+/** Returns supported files within the per-file size limit and explains any rejections. */
 export function partitionIncomingFiles(incoming: FileList | File[]): {
   validFiles: File[];
   error: string | null;
@@ -23,7 +26,7 @@ export function partitionIncomingFiles(incoming: FileList | File[]): {
     } else if (file.size > MAX_FILE_SIZE_BYTES) {
       oversizedCount += 1;
     } else {
-  validFiles.push(file);
+      validFiles.push(file);
     }
   }
 
@@ -34,8 +37,8 @@ export function partitionIncomingFiles(incoming: FileList | File[]): {
     error = `Supported: PDF, MD, TXT, DOCX, PPTX. Skipped ${rejectedCount} unsupported file(s).`;
   }
   if (oversizedCount > 0) {
-  const sizeError = `Skipped ${oversizedCount} file(s) larger than 25 MB.`;
-  error = error ? `${error} ${sizeError}` : sizeError;
+    const sizeError = `Skipped ${oversizedCount} file(s) larger than 25 MB.`;
+    error = error ? `${error} ${sizeError}` : sizeError;
   }
 
   return { validFiles, error };
@@ -51,4 +54,24 @@ export function mergeUniqueFiles(existing: File[], incoming: File[]): File[] {
     uniqueNew.push(file);
   }
   return [...existing, ...uniqueNew];
+}
+
+/** Returns the updated upload selection and any validation message.
+ * Duplicate files do not count toward the batch limit.
+ */
+export function validateUploadSelection(
+  existing: File[],
+  incoming: FileList | File[],
+): { files: File[]; error: string | null } {
+  const { validFiles, error: fileError } = partitionIncomingFiles(incoming);
+  const merged = mergeUniqueFiles(existing, validFiles);
+  const limitError =
+    merged.length > MAX_UPLOAD_FILES
+      ? `You can upload up to ${MAX_UPLOAD_FILES} files at a time. Extra files were skipped.`
+      : null;
+
+  return {
+    files: merged.slice(0, MAX_UPLOAD_FILES),
+    error: [fileError, limitError].filter(Boolean).join(' ') || null,
+  };
 }
