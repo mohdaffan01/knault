@@ -21,6 +21,16 @@ function CreatedNoteDetail({
   onDeleteNote: (noteId: string) => void;
 }) {
   const [showRaw, setShowRaw] = useState(false);
+  const [copyStatus,setCopyStatus]= useState<'idle'| 'copied'|'error'>('idle');
+
+  async function handleCopyMarkdown(){
+    try{
+      await navigator.clipboard.writeText(note.markdown);
+      setCopyStatus('copied');
+      }catch{
+      setCopyStatus('error');
+    }
+  }
 
   return (
     <div className="space-y-5">
@@ -59,6 +69,18 @@ function CreatedNoteDetail({
           >
             {showRaw ? 'Preview' : 'Raw .md'}
           </button>
+<button
+  type="button"
+  onClick={handleCopyMarkdown}
+  className="rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+>
+  {copyStatus === 'copied'
+    ? 'Copied!'
+    : copyStatus === 'error'
+      ? 'Copy failed'
+      : 'Copy Markdown'}
+</button>
+
           <button
             type="button"
             onClick={() =>

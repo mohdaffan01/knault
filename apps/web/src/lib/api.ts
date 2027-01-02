@@ -281,7 +281,16 @@ export function triggerMarkdownDownload(filename: string, markdown: string): voi
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export type AiProvider = 'gemini' | 'groq';
+export type AiProvider = 'gemini' | 'groq' | 'openai' | 'openrouter' | 'anthropic' | 'ollama';
+
+export const AI_PROVIDER_LABELS: Record<AiProvider, string> = {
+  gemini: 'Gemini',
+  groq: 'Groq (Free & Fast)',
+  openai: 'OpenAI',
+  openrouter: 'OpenRouter',
+  anthropic: 'Anthropic',
+  ollama: 'Ollama',
+};
 
 export interface ProviderKeyStatus {
   hasKey: boolean;
@@ -297,6 +306,10 @@ export interface ApiKeyStatus extends ProviderKeyStatus {
   provider: AiProvider;
   gemini: ProviderKeyStatus;
   groq: ProviderKeyStatus;
+  openai: ProviderKeyStatus;
+  openrouter: ProviderKeyStatus;
+  anthropic: ProviderKeyStatus;
+  ollama: ProviderKeyStatus;
 }
 
 export async function fetchApiKeyStatus(): Promise<ApiKeyStatus> {

@@ -23,7 +23,7 @@ export function NotesEmptyState({ onOpenUpload }: NotesEmptyStateProps) {
           onClick={onOpenUpload}
           className="mt-5 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500 transition-colors cursor-pointer"
         >
-          Upload your first PDF
+          Upload your first file
         </button>
       </div>
     </div>

@@ -4,6 +4,7 @@ import {
   saveAiApiKey,
   type AiProvider,
   type ApiKeyStatus,
+  AI_PROVIDER_LABELS,
 } from '../../lib/api';
 
 export function useApiKeySettings(
@@ -64,9 +65,8 @@ export function useApiKeySettings(
     };
   }, [isOpen, openGeneration]);
 
-  const providerStatus =
-    selectedProvider === 'groq' ? status?.groq : status?.gemini;
-  const providerLabel = selectedProvider === 'groq' ? 'Groq' : 'Gemini';
+  const providerStatus = status?.[selectedProvider];
+  const providerLabel = AI_PROVIDER_LABELS[selectedProvider].replace(' (Free & Fast)', '');
 
   const handleSaveKey = async (e: FormEvent) => {
     e.preventDefault();
@@ -109,7 +109,7 @@ export function useApiKeySettings(
     setApiKeyInput('');
     setShowKey(false);
     setFeedback(null);
-    const nextStatus = next === 'groq' ? status?.groq : status?.gemini;
+    const nextStatus = status?.[next];
     if (nextStatus?.hasKey && status?.provider !== next) {
       try {
         const updated = await saveAiApiKey({ provider: next, action: 'select' });
@@ -117,7 +117,7 @@ export function useApiKeySettings(
         onQuotaStatusChange?.(Boolean(updated.quotaExceeded));
         setFeedback({
           type: 'success',
-          message: `Switched active AI provider to ${next === 'groq' ? 'Groq' : 'Gemini'}.`,
+          message: `Switched active AI provider to ${AI_PROVIDER_LABELS[next].replace(' (Free & Fast)', '')}.`,
         });
       } catch (err) {
         setFeedback({
@@ -149,8 +149,7 @@ export function useApiKeySettings(
       setStatus(updated);
       onQuotaStatusChange?.(Boolean(updated.quotaExceeded));
       setApiKeyInput('');
-      const nextStatus =
-        selectedProvider === 'groq' ? updated.groq : updated.gemini;
+      const nextStatus = updated[selectedProvider];
       setFeedback({
         type: 'success',
         message:

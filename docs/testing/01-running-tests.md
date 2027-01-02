@@ -69,6 +69,7 @@ All automated tests run via **Vitest** across both workspaces (`apps/api` and `a
 | `apps/web/src/features/notes/MakeNotesModal.test.tsx` | jsdom | 5 | Conditional offline banner, custom prompt trim/submit, generating guards, reset |
 | `apps/web/src/features/notes/parseMarkdown.test.ts` | node | 3 | Single-line fences, blank-line-less tables, prose `|` + `---` guard |
 | `apps/web/src/components/SettingsModal.test.tsx` | jsdom | 4 | Tab/modal state, mocked API status/save/select payloads, quota & `.env` guards |
+| `apps/web/src/components/settings/AppearanceTab.test.tsx` | jsdom | 8 | Appearance heading and description, all three theme options, active theme indication, and theme selection callbacks |
 | `apps/web/src/components/settings/ShortcutsTab.test.tsx` | jsdom | 6 | Shortcut list rendering, key badge formatting, and modifier label display |
 | `apps/web/src/components/ConfirmDeleteModal.test.tsx` | jsdom | 5 | Closed state, dialog `role`/`aria-modal` and text, Yes/No handlers, `Escape` key, backdrop vs dialog click |
 | `apps/web/src/hooks/useVaultState.test.tsx` | jsdom | 2 | Auth-gated initial vault API fetches and full in-memory state reset on logout |
