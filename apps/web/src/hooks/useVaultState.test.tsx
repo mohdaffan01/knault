@@ -159,4 +159,31 @@ describe('useVaultState', () => {
     expect(latest.processingFolders).toEqual({});
     expect(latest.quotaExceeded).toBe(false);
   });
+
+  it('restores Lavender Light as a light theme and switches back cleanly', async () => {
+    const setTitleBarTheme = vi.fn();
+    vi.stubGlobal('knaultDesktop', { setTitleBarTheme });
+    window.localStorage.setItem('knowledge-vault-theme', 'lavender-light');
+    const html = document.documentElement;
+
+    await renderHarness(false);
+
+    expect(latest.theme).toBe('lavender-light');
+    expect(html.dataset.theme).toBe('lavender-light');
+    expect(html.classList.contains('dark')).toBe(false);
+    expect(setTitleBarTheme).toHaveBeenLastCalledWith('light');
+
+    act(() => {
+      latest.handleToggleTheme();
+    });
+    expect(latest.theme).toBe('dark');
+    expect(html.classList.contains('dark')).toBe(true);
+
+    act(() => {
+      latest.setTheme('light');
+    });
+    expect(html.dataset.theme).toBe('light');
+    expect(window.localStorage.getItem('knowledge-vault-theme')).toBe('light');
+    vi.unstubAllGlobals();
+  });
 });

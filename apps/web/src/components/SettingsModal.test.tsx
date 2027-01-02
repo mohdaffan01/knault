@@ -522,4 +522,17 @@ describe('SettingsModal', () => {
     expect(findButton(container, 'Curved').getAttribute('aria-checked')).toBe('true');
     expect(resetBtn.disabled).toBe(true);
   });
+
+  it('lists Lavender Light preset in Appearance and notifies on selection', async () => {
+    mockedFetchStatus.mockResolvedValueOnce(makeStatus());
+    const { onSetTheme } = await renderModal({ theme: 'lavender-light' });
+
+    const lavenderBtn = findButton(container, 'Lavender Light');
+    expect(lavenderBtn.className).toContain('border-indigo-500');
+
+    await act(async () => {
+      lavenderBtn.click();
+    });
+    expect(onSetTheme).toHaveBeenCalledWith('lavender-light');
+  });
 });

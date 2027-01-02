@@ -22,12 +22,13 @@ const PREVIEW_CONFIG: Record<
   light: {
     label: 'Light',
     subtitle: 'Soft off-white surface',
-    frame: 'border-slate-200 bg-slate-50',
-    sidebar: 'border-slate-200 bg-white',
-    accent: 'bg-indigo-500/60',
-    line: 'bg-slate-200',
-    heading: 'bg-slate-300',
-    card: 'border-slate-200 bg-white',
+    // Literal Light hex values: theme presets remap the slate tokens
+    frame: 'border-[#dad7cd] bg-[#f2f1ec]',
+    sidebar: 'border-[#dad7cd] bg-[#faf9f6]',
+    accent: 'bg-[#363d46]/60',
+    line: 'bg-[#dad7cd]',
+    heading: 'bg-[#c7c3b7]',
+    card: 'border-[#dad7cd] bg-[#faf9f6]',
   },
   dark: {
     label: 'Dark',
@@ -48,6 +49,16 @@ const PREVIEW_CONFIG: Record<
     line: 'bg-[#39383F]',
     heading: 'bg-[#CECDD4]/70',
     card: 'border-[#39383F] bg-[#222128]',
+  },
+  'lavender-light': {
+    label: 'Lavender Light',
+    subtitle: 'Soft violet light surface',
+    frame: 'border-[#ECEBF4] bg-[#F6F4FC]',
+    sidebar: 'border-[#ECEBF4] bg-[#F6F5FA]',
+    accent: 'bg-[#B578FF]',
+    line: 'bg-[#ECEBF4]',
+    heading: 'bg-[#48474C]/40',
+    card: 'border-[#ECEBF4] bg-[#F6F5FA]',
   },
 };
 

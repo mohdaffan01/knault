@@ -18,7 +18,7 @@ export function AppearanceTab({ theme, onSetTheme }: AppearanceTabProps) {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-1">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
         <ThemePreviewCard
           variant="light"
           selected={theme === 'light'}
@@ -33,6 +33,11 @@ export function AppearanceTab({ theme, onSetTheme }: AppearanceTabProps) {
           variant="midnight-violet"
           selected={theme === 'midnight-violet'}
           onSelect={() => onSetTheme('midnight-violet')}
+        />
+        <ThemePreviewCard
+          variant="lavender-light"
+          selected={theme === 'lavender-light'}
+          onSelect={() => onSetTheme('lavender-light')}
         />
       </div>
     </div>
