@@ -1,5 +1,5 @@
 import type { FormEvent } from 'react';
-import type { AiProvider, ApiKeyStatus } from '../../lib/api';
+import { AI_PROVIDER_LABELS, type AiProvider, type ApiKeyStatus } from '../../lib/api';
 
 interface ApiKeyTabProps {
   selectedProvider: AiProvider;
@@ -63,14 +63,12 @@ export function ApiKeyTab({
           API Key
         </h3>
         <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-          Use your own free Groq (<code className="font-mono">gsk_...</code>) or
-          Google Gemini API key for AI knowledge graphs and Markdown note
-          generation.
+          Save API keys for your preferred AI provider. Groq and Gemini power the current AI features.
         </p>
       </div>
 
       <div className="grid grid-cols-2 gap-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/40 p-1">
-        {(['groq', 'gemini'] as const).map((prov) => {
+        {(['groq', 'gemini', 'openai', 'openrouter', 'anthropic', 'ollama'] as const).map((prov) => {
           const isSelected = selectedProvider === prov;
           const isActiveProv = status?.provider === prov && status?.hasKey;
           return (
@@ -84,7 +82,7 @@ export function ApiKeyTab({
                   : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
               }`}
             >
-              <span>{prov === 'groq' ? 'Groq (Free & Fast)' : 'Gemini'}</span>
+              <span>{AI_PROVIDER_LABELS[prov]}</span>
               {isActiveProv && (
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" title="Currently active" />
               )}
@@ -130,9 +128,7 @@ export function ApiKeyTab({
             value={apiKeyInput}
             onChange={(e) => onApiKeyInputChange(e.target.value)}
             placeholder={
-              selectedProvider === 'groq'
-                ? 'Paste your Groq API key (gsk_...)'
-                : 'Paste your Gemini API key (AIza...)'
+              `Paste your ${providerLabel} API key`
             }
             autoComplete="off"
             className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950/60 pl-4 pr-11 py-2.5 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none transition-colors"

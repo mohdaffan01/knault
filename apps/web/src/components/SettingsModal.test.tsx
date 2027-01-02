@@ -2,10 +2,18 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { ApiKeyStatus } from '../lib/api';
+import type { AiProvider, ApiKeyStatus, ProviderKeyStatus } from '../lib/api';
 import { SettingsModal } from './SettingsModal';
 
 vi.mock('../lib/api', () => ({
+  AI_PROVIDER_LABELS: {
+    groq: 'Groq (Free & Fast)',
+    gemini: 'Gemini',
+    openai: 'OpenAI',
+    openrouter: 'OpenRouter',
+    anthropic: 'Anthropic',
+    ollama: 'Ollama',
+  },
   fetchApiKeyStatus: vi.fn(),
   saveAiApiKey: vi.fn(),
 }));
@@ -39,18 +47,59 @@ function makeStatus(overrides: Partial<ApiKeyStatus> = {}): ApiKeyStatus {
     maskedKey: '',
     model: 'gemini-2.0-flash',
   };
+  const openai = overrides.openai ?? {
+    hasKey: false,
+    source: 'none' as const,
+    maskedKey: '',
+    model: '',
+  };
+  const openrouter = overrides.openrouter ?? {
+    hasKey: false,
+    source: 'none' as const,
+    maskedKey: '',
+    model: '',
+  };
+  const anthropic = overrides.anthropic ?? {
+    hasKey: false,
+    source: 'none' as const,
+    maskedKey: '',
+    model: '',
+  };
+  const ollama = overrides.ollama ?? {
+    hasKey: false,
+    source: 'none' as const,
+    maskedKey: '',
+    model: '',
+  };
   const provider = overrides.provider ?? 'groq';
-  const active = provider === 'groq' ? groq : gemini;
+  const providers: Record<AiProvider, ProviderKeyStatus> = {
+    groq,
+    gemini,
+    openai,
+    openrouter,
+    anthropic,
+    ollama,
+  };
+  const active = providers[provider];
   return {
+    ...active,
     provider,
-    hasKey: active.hasKey,
-    source: active.source,
-    maskedKey: active.maskedKey,
-    model: active.model,
     quotaExceeded: overrides.quotaExceeded ?? false,
     groq,
     gemini,
+    openai,
+    openrouter,
+    anthropic,
+    ollama,
+    [provider]: active,
   };
+}
+
+function withProviderStatus(
+  provider: AiProvider,
+  providerStatus: ProviderKeyStatus,
+): ApiKeyStatus {
+  return makeStatus({ provider, [provider]: providerStatus });
 }
 
 function findButton(container: HTMLElement, text: string): HTMLButtonElement {
@@ -107,6 +156,99 @@ describe('SettingsModal', () => {
 
     return { onSetTheme, onClose, onQuotaStatusChange };
   }
+
+  it.each([
+    ['openai', 'OpenAI'],
+    ['openrouter', 'OpenRouter'],
+    ['anthropic', 'Anthropic'],
+    ['ollama', 'Ollama'],
+  ] as const)(
+    'saves, selects, masks, and removes the %s key',
+    async (provider, label) => {
+      const groqStatus: ProviderKeyStatus = {
+        hasKey: true,
+        source: 'user',
+        maskedKey: `gsk_${String.fromCharCode(0x2022).repeat(8)}1234`,
+        model: 'llama-3.3-70b-versatile',
+      };
+      const providerStatus: ProviderKeyStatus = {
+        hasKey: true,
+        source: 'user',
+        maskedKey: `${provider.slice(0, 4)}${String.fromCharCode(0x2022).repeat(8)}1234`,
+        model: '',
+      };
+      const savedStatus = makeStatus({
+        provider,
+        groq: groqStatus,
+        [provider]: providerStatus,
+      });
+      const removedStatus = withProviderStatus(provider, {
+        hasKey: false,
+        source: 'none',
+        maskedKey: '',
+        model: '',
+      });
+      mockedFetchStatus.mockResolvedValueOnce(makeStatus({ groq: groqStatus }));
+      mockedSaveApiKey
+        .mockResolvedValueOnce(savedStatus)
+        .mockResolvedValueOnce(makeStatus({ provider: 'groq', groq: groqStatus, [provider]: providerStatus }))
+        .mockResolvedValueOnce(savedStatus)
+        .mockResolvedValueOnce(removedStatus);
+
+      await renderModal();
+      await act(async () => {
+        findButton(container, 'API Key').click();
+      });
+
+      await act(async () => {
+        findButton(container, label).click();
+      });
+      const input = container.querySelector<HTMLInputElement>('#ai-api-key-input');
+      const form = container.querySelector('form');
+      expect(input).not.toBeNull();
+      expect(form).not.toBeNull();
+
+      await act(async () => {
+        setValue(input!, `${provider}-secret-1234`);
+        form!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      });
+      expect(mockedSaveApiKey).toHaveBeenNthCalledWith(1, {
+        provider,
+        apiKey: `${provider}-secret-1234`,
+        action: 'save',
+      });
+      expect(container.textContent).toContain(`${label} API key saved and activated.`);
+      expect(container.textContent).toContain(savedStatus[provider].maskedKey);
+
+      await act(async () => {
+        findButton(container, 'Groq').click();
+        await Promise.resolve();
+      });
+      await act(async () => {
+        findButton(container, label).click();
+        await Promise.resolve();
+      });
+      expect(mockedSaveApiKey).toHaveBeenNthCalledWith(2, {
+        provider: 'groq',
+        action: 'select',
+      });
+      expect(mockedSaveApiKey).toHaveBeenNthCalledWith(3, {
+        provider,
+        action: 'select',
+      });
+
+      await act(async () => {
+        findButton(container, 'Remove API Key').click();
+        await Promise.resolve();
+      });
+      expect(mockedSaveApiKey).toHaveBeenNthCalledWith(4, {
+        provider,
+        action: 'remove',
+      });
+      expect(container.textContent).toContain(`${label} API key removed.`);
+    },
+  );
 
   it('renders nothing when closed and opens on the Appearance tab by default', async () => {
     await renderModal({ isOpen: false });

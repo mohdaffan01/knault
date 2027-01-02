@@ -53,7 +53,10 @@ const ragSystem = new RagSystem({
   geminiModel: env.geminiModel,
   groqApiKey: storedSettings.groqApiKey || env.groqApiKey,
   groqModel: env.groqModel,
-  aiProvider: storedSettings.provider || env.aiProvider,
+  aiProvider:
+    storedSettings.provider === 'groq' || storedSettings.provider === 'gemini'
+      ? storedSettings.provider
+      : env.aiProvider,
 });
 
 app.use(
