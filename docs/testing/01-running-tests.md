@@ -2,7 +2,7 @@
 
 All automated tests run via **Vitest** across both workspaces (`apps/api` and `apps/web`) with zero real external AI API calls. The legacy root `tests/*.test.mjs` suite has been migrated into `apps/api/src/__tests__/`.
 
-*Last checked: 2027-01-01*
+*Last checked: 2027-01-02*
 
 ## Commands
 
@@ -55,6 +55,7 @@ All automated tests run via **Vitest** across both workspaces (`apps/api` and `a
 | `apps/web/src/features/graph/graphLayout.test.ts` | node | 4 | Auto-collapse threshold, column layout, orphan roots, popover z-index |
 | `apps/web/src/features/graph/StickyNoteComposer.test.tsx` | jsdom | 3 | Empty guard, color selection, trimmed submit, `Ctrl+Enter` & saving state |
 | `apps/web/src/features/graph/StickyNoteCard.test.tsx` | jsdom | 4 | Content/timestamp/color styling, edit mode save/blank guard/cancel, color change & delete callbacks |
+| `apps/web/src/features/graph/GraphSearchMatches.test.tsx` | jsdom | 4 | Empty state, match name/page/text rendering, open-page and clear callbacks |
 | `apps/web/src/features/graph/stickyNoteStyles.test.ts` | node | 6 | Unique color order, non-empty style metadata, key alignment, date formatting & invalid-date handling |
 | `apps/web/src/features/graph/treeNodeTheme.test.ts` | node | 8 | Palette hex shades, `EXPORT_PALETTE` parity, `POPOVER_NOTE_COLORS` coverage, root/depth theme wrapping, box & text classes |
 | `apps/web/src/features/auth/useAuthSession.test.tsx` | jsdom | 4 | `localStorage` restore/corruption handling, server auth sync, signup/login/logout |
