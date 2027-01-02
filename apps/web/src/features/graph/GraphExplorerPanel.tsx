@@ -1,4 +1,4 @@
-import type { FormEvent, PointerEvent as ReactPointerEvent } from 'react';
+import type { FormEvent, PointerEvent as ReactPointerEvent, Ref } from 'react';
 import type {
   KnowledgeNode,
   NodeContentResponse,
@@ -15,6 +15,7 @@ import { GraphSummaryTab } from './GraphSummaryTab';
 import { StickyNotesPanel } from './StickyNotesPanel';
 
 interface GraphExplorerPanelProps {
+  panelRef: Ref<HTMLElement>;
   width: number;
   selectedNode: KnowledgeNode | null;
   selectedChildren: KnowledgeNode[];
@@ -55,6 +56,10 @@ interface GraphExplorerPanelProps {
   onDeleteNote: (noteId: string) => Promise<void>;
 }
 
+/**
+ * Side panel with the selected node's content, summary, sticky notes and pages.
+ * `panelRef` points at the focusable <aside> so Enter/Space on the graph can move focus here (#67).
+ */
 export function GraphExplorerPanel(props: GraphExplorerPanelProps) {
   const { width, selectedNode, selectedChildren, activeTab } = props;
 
@@ -72,6 +77,9 @@ export function GraphExplorerPanel(props: GraphExplorerPanelProps) {
       </div>
 
       <aside
+        ref={props.panelRef}
+        tabIndex={-1}
+        aria-label="Node details"
         style={{ width }}
         className="shrink-0 min-w-0 h-full flex flex-col border-l border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/95 overflow-hidden"
       >

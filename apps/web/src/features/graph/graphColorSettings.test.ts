@@ -46,26 +46,34 @@ describe('graphColorSettings', () => {
     const unsub = subscribeGraphLevelColors(listener);
 
     expect(setGraphLevelColor(1, '#ff5500')).toBe(true);
-    expect(setGraphLevelColor(4, '#00cc88')).toBe(true);
+    expect(setGraphLevelColor(5, '#3366ff')).toBe(true);
+    expect(setGraphLevelColor(6, '#00cc88')).toBe(true);
+    expect(setGraphLevelColor(7, '#112233')).toBe(false);
+    expect(setGraphLevelColor(-1, '#112233')).toBe(false);
     expect(setGraphLevelColor(1, 'invalid')).toBe(false);
 
-    expect(listener).toHaveBeenCalledTimes(2);
+    expect(listener).toHaveBeenCalledTimes(3);
     expect(JSON.parse(window.localStorage.getItem(GRAPH_LEVEL_COLORS_STORAGE_KEY) ?? '{}')).toEqual({
       '1': '#ff5500',
-      '4': '#00cc88',
+      '5': '#3366ff',
+      '6': '#00cc88',
     });
 
     expect(resolveCustomNodeHex(1, getGraphLevelColors())).toBe('#ff5500');
+    expect(resolveCustomNodeHex(4, getGraphLevelColors())).toBeNull();
+    expect(resolveCustomNodeHex(5, getGraphLevelColors())).toBe('#3366ff');
     expect(resolveCustomNodeHex(6, getGraphLevelColors())).toBe('#00cc88');
+    expect(resolveCustomNodeHex(9, getGraphLevelColors())).toBe('#00cc88');
     expect(getEffectiveNodeShades(1, 0)).toEqual(buildCustomNodeShades('#ff5500'));
 
     const exportPalette = getEffectiveExportPalette(getGraphLevelColors());
     expect(exportPalette[0].edge).toBe('#ff5500');
-    expect(exportPalette[3].edge).toBe('#00cc88');
+    expect(exportPalette[4].edge).toBe('#3366ff');
+    expect(exportPalette[5].edge).toBe('#00cc88');
     expect(exportPalette[1].edge).toBe(NODE_COLOR_PALETTE[1].edge);
 
     resetGraphLevelColors();
-    expect(listener).toHaveBeenCalledTimes(3);
+    expect(listener).toHaveBeenCalledTimes(4);
     expect(window.localStorage.getItem(GRAPH_LEVEL_COLORS_STORAGE_KEY)).toBeNull();
     expect(getGraphLevelColors()).toEqual({});
 

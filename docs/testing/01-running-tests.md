@@ -2,7 +2,7 @@
 
 All automated tests run via **Vitest** across both workspaces (`apps/api` and `apps/web`) with zero real external AI API calls. The legacy root `tests/*.test.mjs` suite has been migrated into `apps/api/src/__tests__/`.
 
-*Last checked: 2027-01-01*
+*Last checked: 2027-01-02*
 
 ## Commands
 
@@ -47,19 +47,30 @@ All automated tests run via **Vitest** across both workspaces (`apps/api` and `a
 | Test File | Env | Tests | Covers |
 | --- | --- | --- | --- |
 | `apps/web/src/features/documents/uploadValidation.test.ts` | node | 9 | Extension validation, legacy `.ppt` error priority, deduplication, 25 MB file and 15-file batch limits |
+| `apps/web/src/features/documents/DocumentRow.test.tsx` | jsdom | 3 | Document details rendering (size/pages/chunks/badge), error message display, and delete callback interaction |
 | `apps/web/src/features/documents/UploadModal.test.tsx` | jsdom | 5 | Folder mode toggle, `initialFolderId`, file errors/removal, state preserved across `folders` updates |
 | `apps/web/src/features/graph/parsePdfBlocks.test.ts` | node | 5 | Dividers, headings, normalized bullets, lists, code, pipe, aligned & mixed numeric tables |
 | `apps/web/src/features/graph/pdfBlockHelpers.test.ts` | node | 42 | Glyph and whitespace cleanup, hyphenated line joins, heading rules and limits, SQL and code line detection |
-| `apps/web/src/features/graph/graphLayout.test.ts` | node | 4 | Auto-collapse threshold, column layout, orphan roots, popover z-index |
+| `apps/web/src/features/graph/pdfTableRows.test.ts` | node | 23 | Token shape classification, row padding, column shape inference/consistency, sequential and fallback row splitting, context header ordering |
+| `apps/web/src/features/graph/graphLayout.test.ts` | node | 4 | Auto-collapse threshold, column layout, orphan roots, popover z-index, screen-reader labels & focus ring |
+| `apps/web/src/features/graph/useGraphKeyboardNav.test.tsx` | jsdom | 34 | Arrow moves (root, leaf, siblings, orphan roots, cycles, hidden nodes), `+`/`-`, `Enter`/`Space`, `Escape` order, ignored inputs, modifiers & modals |
+| `apps/web/src/features/graph/GraphExportMenu.test.tsx` | jsdom | 3 | `Escape` closes the open menu and refocuses its button; ignored when closed or a modal is open |
 | `apps/web/src/features/graph/StickyNoteComposer.test.tsx` | jsdom | 3 | Empty guard, color selection, trimmed submit, `Ctrl+Enter` & saving state |
+| `apps/web/src/features/graph/StickyNoteCard.test.tsx` | jsdom | 4 | Content/timestamp/color styling, edit mode save/blank guard/cancel, color change & delete callbacks |
+| `apps/web/src/features/graph/GraphSearchMatches.test.tsx` | jsdom | 4 | Empty state, match name/page/text rendering, open-page and clear callbacks |
 | `apps/web/src/features/graph/stickyNoteStyles.test.ts` | node | 6 | Unique color order, non-empty style metadata, key alignment, date formatting & invalid-date handling |
+| `apps/web/src/features/graph/treeNodeTheme.test.ts` | node | 8 | Palette hex shades, `EXPORT_PALETTE` parity, `POPOVER_NOTE_COLORS` coverage, root/depth theme wrapping, box & text classes |
+| `apps/web/src/features/graph/GraphSummaryTab.test.tsx` | jsdom | 6 | Summary text, keyword chips, empty fallback copy, and references rendering |
+| `apps/web/src/features/graph/graphEdgeSettings.test.ts` | jsdom | 3 | Edge style normalization, fallback, `localStorage` persistence, subscriber notifications & reset |
 | `apps/web/src/features/auth/useAuthSession.test.tsx` | jsdom | 4 | `localStorage` restore/corruption handling, server auth sync, signup/login/logout |
 | `apps/web/src/features/auth/AuthPage.test.tsx` | jsdom | 4 | Mode toggle, password visibility, validation, submit/Google/forgot handlers, server auth mode |
 | `apps/web/src/features/notes/CreatedNotesView.test.tsx` | jsdom | 1 | Combined title, folder and style search, unique options and reset |
 | `apps/web/src/features/notes/MakeNotesModal.test.tsx` | jsdom | 5 | Conditional offline banner, custom prompt trim/submit, generating guards, reset |
 | `apps/web/src/features/notes/parseMarkdown.test.ts` | node | 3 | Single-line fences, blank-line-less tables, prose `|` + `---` guard |
 | `apps/web/src/components/SettingsModal.test.tsx` | jsdom | 4 | Tab/modal state, mocked API status/save/select payloads, quota & `.env` guards |
+| `apps/web/src/components/settings/ShortcutsTab.test.tsx` | jsdom | 6 | Shortcut list rendering, key badge formatting, and modifier label display |
 | `apps/web/src/components/ConfirmDeleteModal.test.tsx` | jsdom | 5 | Closed state, dialog `role`/`aria-modal` and text, Yes/No handlers, `Escape` key, backdrop vs dialog click |
+| `apps/web/src/hooks/useVaultState.test.tsx` | jsdom | 2 | Auth-gated initial vault API fetches and full in-memory state reset on logout |
 | `apps/web/src/lib/format.test.ts` | node | 29 | File size formatting, date formatting and invalid date fallback, ID prefix and uniqueness, file badges, case-insensitive extensions, unknown extension fallback |
 | `apps/web/src/lib/shortcuts.test.ts` | jsdom | 9 | `isEditableTarget` (null/non-HTMLElement, form controls, `contenteditable` & nested children, non-editable elements) and `APP_SHORTCUTS` uniqueness & required fields |
 

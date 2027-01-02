@@ -1,3 +1,5 @@
+import { useRef } from 'react';
+import type { KeyboardEvent } from 'react';
 import type { Edge } from '@xyflow/react';
 import type { KnowledgeGraph } from '@knowledge-vault/shared';
 import { exportGraphAsHtml, exportGraphAsPng } from './exportGraph';
@@ -12,6 +14,10 @@ interface GraphExportMenuProps {
   onClose: () => void;
 }
 
+/**
+ * Download button with an HTML/PNG menu. Escape closes the open menu and returns focus to the
+ * button; it sits outside <ReactFlow>, so the graph's own key handler never sees that key (#67).
+ */
 export function GraphExportMenu({
   graph,
   flowNodes,
@@ -20,9 +26,22 @@ export function GraphExportMenu({
   onToggle,
   onClose,
 }: GraphExportMenuProps) {
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const handleKeyDown = (event: KeyboardEvent) => {
+    if (!isOpen || event.key !== 'Escape') return;
+    if (document.querySelector('[aria-modal="true"]')) return;
+    event.preventDefault();
+    onClose();
+    buttonRef.current?.focus();
+  };
+
   return (
-    <div className="absolute top-12 right-3 z-20 flex flex-col items-end">
+    <div
+      onKeyDown={handleKeyDown}
+      className="absolute top-12 right-3 z-20 flex flex-col items-end"
+    >
       <button
+        ref={buttonRef}
         type="button"
         onClick={onToggle}
         title="Download graph (HTML / PNG)"

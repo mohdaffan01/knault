@@ -14,13 +14,23 @@
 
 <p align="center">
   <a href="https://github.com/mohdaffan01/knault/releases/latest">
-    <img src="https://img.shields.io/badge/Windows-.exe-212730?style=for-the-badge&logo=windows&logoColor=white" alt="Download for Windows" />
+    <img src="https://img.shields.io/badge/Windows-.exe-6366f1?style=for-the-badge&logo=windows&logoColor=white" alt="Download for Windows" />
   </a>
   <a href="https://github.com/mohdaffan01/knault/releases/latest">
-    <img src="https://img.shields.io/badge/macOS-.dmg_%7C_.zip-212730?style=for-the-badge&logo=apple&logoColor=white" alt="Download for macOS" />
+    <img src="https://img.shields.io/badge/macOS-.dmg_%7C_.zip-6366f1?style=for-the-badge&logo=apple&logoColor=white" alt="Download for macOS" />
   </a>
   <a href="https://github.com/mohdaffan01/knault/releases/latest">
-    <img src="https://img.shields.io/badge/Linux-.AppImage_%7C_.deb-212730?style=for-the-badge&logo=linux&logoColor=white" alt="Download for Linux" />
+    <img src="https://img.shields.io/badge/Linux-.AppImage_%7C_.deb-6366f1?style=for-the-badge&logo=linux&logoColor=white" alt="Download for Linux" />
+  </a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/mohdaffan01/knault/releases/latest">
+    <img src="https://img.shields.io/github/v/release/mohdaffan01/knault?style=for-the-badge&label=Latest%20Release&color=6366f1&logo=github&logoColor=white" alt="Latest release" />
+  </a>
+  &nbsp;
+  <a href="https://github.com/mohdaffan01/knault/releases/latest">
+    <img src="https://img.shields.io/badge/⬇%20Download%20Now-6366f1?style=for-the-badge&logo=download&logoColor=white" alt="Download now" />
   </a>
 </p>
 

@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { Background, Controls, MiniMap, ReactFlow } from '@xyflow/react';
 import type {
   GeneratedNote,
@@ -14,6 +15,7 @@ import { GraphFloatingControls } from './GraphFloatingControls';
 import { resolveCustomNodeHex, useGraphLevelColors } from './graphColorSettings';
 import { NODE_COLOR_PALETTE, ROOT_NODE_COLOR, TreeNode } from './TreeNode';
 import { useGraphFlow } from './useGraphFlow';
+import { useGraphKeyboardNav } from './useGraphKeyboardNav';
 import { useGraphPanelResize } from './useGraphPanelResize';
 import { useGraphProgress } from './useGraphProgress';
 import { useGraphSearch } from './useGraphSearch';
@@ -36,6 +38,16 @@ interface KnowledgeGraphViewProps {
 
 const NODE_TYPES = { treeNode: TreeNode };
 
+// React Flow's default text says arrows move the node and Delete removes it; neither is true here.
+const ARIA_LABELS = {
+  'node.a11yDescription.default':
+    'Use the arrow keys to go to the parent, child or sibling node. Press plus or minus to expand or collapse, enter or space to open the details, and escape to clear the selection.',
+};
+
+/**
+ * Mind-map canvas with search, export and the node details panel.
+ * A null selection means the user cleared it; a missing or stale id falls back to the first node.
+ */
 export function KnowledgeGraphView({
   graph,
   sidebarCollapsed,
@@ -45,7 +57,10 @@ export function KnowledgeGraphView({
   onBack,
 }: KnowledgeGraphViewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [rawSelectedNodeId, setSelectedNodeId] = useState<string | null>(graph.nodes[0]?.id ?? null);
+  const panelRef = useRef<HTMLElement>(null);
+  const [rawSelectedNodeId, setSelectedNodeId] = useState<string | null | undefined>(
+    graph.nodes[0]?.id,
+  );
   const [activeTab, setActiveTab] = useState<ExplorerTab>('full');
   const [showRawText, setShowRawText] = useState(false);
   const [isExportOpen, setIsExportOpen] = useState(false);
@@ -65,7 +80,7 @@ export function KnowledgeGraphView({
   }, [graph.nodes]);
 
   const selectedNodeId =
-    rawSelectedNodeId && nodeById.has(rawSelectedNodeId)
+    rawSelectedNodeId === null || (rawSelectedNodeId && nodeById.has(rawSelectedNodeId))
       ? rawSelectedNodeId
       : (graph.nodes[0]?.id ?? null);
 
@@ -90,6 +105,35 @@ export function KnowledgeGraphView({
     openNotePopoverNodeId: sticky.openNotePopoverNodeId,
     onToggleNotePopover: sticky.toggleNotePopover,
     onCloseNotePopover: sticky.closeNotePopover,
+  });
+
+  const openPopoverId = sticky.openNotePopoverNodeId;
+  const closePopovers = () => {
+    sticky.closeNotePopover();
+    setIsExportOpen(false);
+  };
+  const handleGraphKeyDown = useGraphKeyboardNav({
+    nodes: graph.nodes,
+    collapsedIds: flow.collapsedIds,
+    visibleIds: flow.visibleIds,
+    selectedNodeId,
+    // The id can outlive its popover (branch collapsed, last note deleted), so check it is drawn.
+    isPopoverOpen:
+      isExportOpen ||
+      (openPopoverId !== null &&
+        flow.visibleIds.has(openPopoverId) &&
+        sticky.notesByNode.has(openPopoverId)),
+    onSelect: setSelectedNodeId,
+    onToggleCollapse: flow.toggleCollapse,
+    onOpenDetails: (nodeId) => {
+      // The panel may be hidden; render it now so it can take focus.
+      flushSync(() => {
+        setSelectedNodeId(nodeId);
+        panel.setPanelHidden(false);
+      });
+      panelRef.current?.focus();
+    },
+    onClosePopovers: closePopovers,
   });
 
   const search = useGraphSearch(graph, (matchedIds) => {
@@ -117,10 +161,9 @@ export function KnowledgeGraphView({
           fitViewOptions={{ padding: 0.18 }}
           minZoom={0.12}
           maxZoom={2}
-          onPaneClick={() => {
-            sticky.closeNotePopover();
-            setIsExportOpen(false);
-          }}
+          ariaLabelConfig={ARIA_LABELS}
+          onKeyDown={handleGraphKeyDown}
+          onPaneClick={closePopovers}
           onNodeClick={(_event, node) => {
             setSelectedNodeId(node.id);
             panel.setPanelHidden(false);
@@ -168,6 +211,7 @@ export function KnowledgeGraphView({
 
       {!panel.panelHidden && (
         <GraphExplorerPanel
+          panelRef={panelRef}
           width={panel.panelWidth}
           selectedNode={selectedNode}
           selectedChildren={selectedChildren}

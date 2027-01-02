@@ -8,6 +8,7 @@ import {
 } from './treeNodeTheme';
 
 export const GRAPH_LEVEL_COLORS_STORAGE_KEY = 'knault:graph-level-colors';
+export const MAX_CUSTOM_GRAPH_LEVEL = 6;
 
 export interface GraphLevelOption {
   level: number;
@@ -20,7 +21,9 @@ export const GRAPH_LEVEL_OPTIONS: GraphLevelOption[] = [
   { level: 1, label: 'Level 1', description: 'Top-level sections' },
   { level: 2, label: 'Level 2', description: 'Sub-sections' },
   { level: 3, label: 'Level 3', description: 'Nested topics' },
-  { level: 4, label: 'Level 4+', description: 'Deeply nested nodes' },
+  { level: 4, label: 'Level 4', description: 'Sub-topics' },
+  { level: 5, label: 'Level 5', description: 'Detailed items' },
+  { level: 6, label: 'Level 6+', description: 'Deeply nested nodes' },
 ];
 
 export type GraphLevelColorOverrides = Partial<Record<number, string>>;
@@ -104,7 +107,7 @@ export function buildCustomNodeShades(hex: string): NodeColorShades {
 
 function levelKey(depth: number): number {
   if (depth <= 0) return 0;
-  return depth >= 4 ? 4 : depth;
+  return depth >= MAX_CUSTOM_GRAPH_LEVEL ? MAX_CUSTOM_GRAPH_LEVEL : depth;
 }
 
 export function resolveCustomNodeHex(
@@ -125,7 +128,7 @@ function parseOverrides(raw: string | null): GraphLevelColorOverrides {
     const next: GraphLevelColorOverrides = {};
     for (const [k, v] of Object.entries(parsed as Record<string, unknown>)) {
       const lvl = Number(k);
-      if (!Number.isInteger(lvl) || lvl < 0 || lvl > 4 || typeof v !== 'string') continue;
+      if (!Number.isInteger(lvl) || lvl < 0 || lvl > MAX_CUSTOM_GRAPH_LEVEL || typeof v !== 'string') continue;
       const norm = normalizeHexColor(v);
       if (norm) next[lvl] = norm;
     }
@@ -160,7 +163,7 @@ function notifyListeners() {
 
 export function setGraphLevelColor(level: number, hex: string): boolean {
   const normalized = normalizeHexColor(hex);
-  if (!normalized || !Number.isInteger(level) || level < 0 || level > 4) {
+  if (!normalized || !Number.isInteger(level) || level < 0 || level > MAX_CUSTOM_GRAPH_LEVEL) {
     return false;
   }
   const current = getGraphLevelColors();
