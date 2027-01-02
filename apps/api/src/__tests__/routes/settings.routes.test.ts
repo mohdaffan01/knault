@@ -15,6 +15,64 @@ describe('settings routes', () => {
     ws.restore();
   });
 
+  it.each(['openai', 'openrouter', 'anthropic', 'ollama'] as const)(
+    'saves, selects, masks, and removes the %s API key',
+    async (provider) => {
+      const { createSettingsRouter } = await import('../../modules/settings/routes.js');
+      const { RagSystem } = await import('../../rag/pipeline.js');
+      const ragSystem = new RagSystem({ mode: 'local', geminiApiKey: '', groqApiKey: '' });
+      const app = buildTestApp(
+        createSettingsRouter(ragSystem, { geminiApiKey: '', groqApiKey: '' }),
+      );
+      const apiKey = `${provider}-secret-key-1234`;
+
+      await withTestServer(app, async (baseUrl) => {
+        const save = await fetch(`${baseUrl}/api/settings/api-key`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ provider, apiKey, action: 'save' }),
+        });
+        const saved = (await save.json()) as Record<
+          string,
+          { hasKey: boolean; source: string; maskedKey: string }
+        > & { provider: string };
+
+        expect(save.status).toBe(200);
+        expect(saved.provider).toBe(provider);
+        expect(saved[provider]).toMatchObject({
+          hasKey: true,
+          source: 'user',
+          maskedKey: `${apiKey.slice(0, 4)}${String.fromCharCode(0x2022).repeat(8)}${apiKey.slice(-4)}`,
+        });
+
+        const selectGemini = await fetch(`${baseUrl}/api/settings/api-key`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ provider: 'gemini', action: 'select' }),
+        });
+        expect(selectGemini.status).toBe(200);
+        expect((await selectGemini.json()).provider).toBe('gemini');
+
+        const select = await fetch(`${baseUrl}/api/settings/api-key`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ provider, action: 'select' }),
+        });
+        expect(select.status).toBe(200);
+        expect((await select.json()).provider).toBe(provider);
+
+        const remove = await fetch(`${baseUrl}/api/settings/api-key`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ provider, action: 'remove' }),
+        });
+        const removed = (await remove.json()) as Record<string, { hasKey: boolean; source: string }>;
+        expect(remove.status).toBe(200);
+        expect(removed[provider]).toMatchObject({ hasKey: false, source: 'none' });
+      });
+    },
+  );
+
   it('returns masked env key status, saves user key, switches provider, and reverts on remove', async () => {
     const { createSettingsRouter } = await import('../../modules/settings/routes.js');
     const { RagSystem } = await import('../../rag/pipeline.js');
@@ -126,11 +184,11 @@ describe('settings routes', () => {
       });
       expect(saveRes.status).toBe(200);
 
-      // Invalid provider -> 400
+      // Unknown provider -> 400
       const badProviderRes = await fetch(`${baseUrl}/api/settings/api-key`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ provider: 'openai', action: 'save', apiKey: 'sk-123' }),
+        body: JSON.stringify({ provider: 'unknown', action: 'save', apiKey: 'sk-123' }),
       });
       expect(badProviderRes.status).toBe(400);
 

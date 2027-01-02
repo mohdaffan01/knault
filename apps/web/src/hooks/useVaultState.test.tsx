@@ -114,6 +114,10 @@ describe('useVaultState', () => {
         quotaExceeded: false,
         quotaMessage: null,
       },
+      openai: { hasKey: false, maskedKey: '', source: 'none', model: '' },
+      openrouter: { hasKey: false, maskedKey: '', source: 'none', model: '' },
+      anthropic: { hasKey: false, maskedKey: '', source: 'none', model: '' },
+      ollama: { hasKey: false, maskedKey: '', source: 'none', model: '' },
     });
 
     await renderHarness(true);
