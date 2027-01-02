@@ -89,6 +89,24 @@ export function useVaultState(isAuthenticated = true) {
     desktop?.setTitleBarTheme?.(isDark ? 'dark' : 'light');
   }, [theme]);
 
+  const [prevIsAuthenticated, setPrevIsAuthenticated] = useState(isAuthenticated);
+  if (prevIsAuthenticated !== isAuthenticated) {
+    setPrevIsAuthenticated(isAuthenticated);
+    if (!isAuthenticated) {
+      setFolders([]);
+      setSelectedFolderId(null);
+      setActiveGraph(null);
+      setCreatedNotes([]);
+      setSelectedNoteId(null);
+      setActiveSection('notes');
+      setIsUploadOpen(false);
+      setUploadTargetFolderId(null);
+      setStatusBanner(null);
+      setProcessingFolders({});
+      setQuotaExceeded(false);
+    }
+  }
+
   useEffect(() => {
     if (!isAuthenticated) return;
     let cancelled = false;
@@ -111,7 +129,9 @@ export function useVaultState(isAuthenticated = true) {
           setCreatedNotes(loadedNotes);
           setStatusBanner(null);
           fetchApiKeyStatus()
-            .then((st) => setQuotaExceeded(Boolean(st.quotaExceeded)))
+            .then((st) => {
+              if (!cancelled) setQuotaExceeded(Boolean(st.quotaExceeded));
+            })
             .catch(() => {});
           return;
         } catch {
