@@ -48,6 +48,10 @@ export function getInitialCollapsedIds(allNodes: KnowledgeNode[]): Set<string> {
   return collapsed;
 }
 
+/**
+ * Lays out the visible tree left to right and returns React Flow nodes plus visibility and colors.
+ * Each node gets a screen-reader label and a focus ring; nodes with unknown parents become roots.
+ */
 export function computeMindMapLayout(
   allNodes: KnowledgeNode[],
   collapsedIds: Set<string>,
@@ -121,6 +125,13 @@ export function computeMindMapLayout(
     flowNodes.push({
       id: node.id,
       type: 'treeNode',
+      ariaLabel:
+        children.length > 0
+          ? `${node.label}, ${isCollapsed ? 'collapsed' : 'expanded'}`
+          : node.label,
+      // React Flow removes the focus outline, so the ring has to be a box-shadow (#67).
+      className:
+        'rounded-xl focus-visible:ring-4 focus-visible:ring-indigo-500 dark:focus-visible:ring-indigo-300',
       position: { x: getColumnX(depth), y },
       draggable: false,
       zIndex: openNotePopoverNodeId === node.id ? 1000 : 1,
