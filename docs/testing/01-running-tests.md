@@ -46,7 +46,7 @@ All automated tests run via **Vitest** across both workspaces (`apps/api` and `a
 
 | Test File | Env | Tests | Covers |
 | --- | --- | --- | --- |
-| `apps/web/src/features/documents/uploadValidation.test.ts` | node | 6 | Extension validation, legacy `.ppt` error priority, deduplication |
+| `apps/web/src/features/documents/uploadValidation.test.ts` | node | 9 | Extension validation, legacy `.ppt` error priority, deduplication, 25 MB file and 15-file batch limits |
 | `apps/web/src/features/documents/DocumentRow.test.tsx` | jsdom | 3 | Document details rendering (size/pages/chunks/badge), error message display, and delete callback interaction |
 | `apps/web/src/features/documents/UploadModal.test.tsx` | jsdom | 5 | Folder mode toggle, `initialFolderId`, file errors/removal, state preserved across `folders` updates |
 | `apps/web/src/features/graph/parsePdfBlocks.test.ts` | node | 5 | Dividers, headings, normalized bullets, lists, code, pipe, aligned & mixed numeric tables |

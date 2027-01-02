@@ -1,11 +1,23 @@
 import { describe, expect, it } from 'vitest';
-import { mergeUniqueFiles, partitionIncomingFiles } from './uploadValidation';
+import { mergeUniqueFiles, partitionIncomingFiles, validateUploadSelection } from './uploadValidation';
 
 function makeFile(name: string, size = 128, type = 'application/octet-stream'): File {
   return new File([new Uint8Array(size)], name, { type });
 }
 
 describe('partitionIncomingFiles', () => {
+  it('accepts a file at 25 MB and skips a file one byte over', () => {
+    const maxBytes = 25 * 1024 * 1024;
+    const atLimit = makeFile('at-limit.pdf', maxBytes);
+    const overLimit = makeFile('over-limit.pdf', maxBytes + 1);
+
+    expect(partitionIncomingFiles([atLimit])).toEqual({ validFiles: [atLimit], error: null });
+    expect(partitionIncomingFiles([atLimit, overLimit])).toEqual({
+      validFiles: [atLimit],
+      error: 'Skipped 1 file(s) larger than 25 MB.',
+    });
+  });
+
   it('accepts all supported document extensions regardless of case', () => {
     const files = [
       makeFile('lecture.PDF'),
@@ -48,6 +60,31 @@ describe('partitionIncomingFiles', () => {
 
   it('returns empty results with no error for an empty list', () => {
     expect(partitionIncomingFiles([])).toEqual({ validFiles: [], error: null });
+  });
+});
+
+describe('validateUploadSelection', () => {
+  const firstBatch = () => Array.from({ length: 14 }, (_, i) => makeFile(`notes-${i}.pdf`));
+
+  it('accepts exactly 15 unique files without counting duplicates', () => {
+    const existing = firstBatch();
+    const last = makeFile('last.pdf');
+    const duplicate = makeFile(existing[0].name);
+
+    expect(validateUploadSelection(existing, [duplicate, last])).toEqual({
+      files: [...existing, last],
+      error: null,
+    });
+  });
+
+  it('shows a limit error and skips the extra file when adding two to an existing 14', () => {
+    const existing = validateUploadSelection([], firstBatch()).files;
+    const last = makeFile('last.pdf');
+
+    expect(validateUploadSelection(existing, [last, makeFile('extra.pdf')])).toEqual({
+      files: [...existing, last],
+      error: 'You can upload up to 15 files at a time. Extra files were skipped.',
+    });
   });
 });
 

@@ -3,7 +3,7 @@ import type { SubjectFolder } from '@knowledge-vault/shared';
 import { UploadDropzone } from './UploadDropzone';
 import { UploadFileList } from './UploadFileList';
 import { UploadFolderPicker } from './UploadFolderPicker';
-import { mergeUniqueFiles, partitionIncomingFiles } from './uploadValidation';
+import { validateUploadSelection } from './uploadValidation';
 
 interface UploadModalProps {
   isOpen: boolean;
@@ -53,11 +53,9 @@ function UploadModalContent({
   }, [onClose]);
 
   const handleFilesAdded = (incoming: FileList | File[]) => {
-    const result = partitionIncomingFiles(incoming);
-    setError(result.error);
-    if (result.validFiles.length > 0) {
-      setFiles((prev) => mergeUniqueFiles(prev, result.validFiles));
-    }
+    const selection = validateUploadSelection(files, incoming);
+    setFiles(selection.files);
+    setError(selection.error);
   };
 
   const handleSubmit = () => {
