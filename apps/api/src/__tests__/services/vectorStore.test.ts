@@ -109,4 +109,38 @@ describe('LocalVectorStore', () => {
     expect(filesAfterSave.some((f) => f.endsWith('.tmp'))).toBe(false);
     expect(JSON.parse(fs.readFileSync(filePath, 'utf-8'))).toHaveLength(1);
   });
+
+  it('returns an empty list for zero or negative topK and avoids -0 cosine distance', async () => {
+    const filePath = path.join(tmpDir, 'vectors.json');
+    const store = new LocalVectorStore(filePath);
+    const vec = [0.6, 0.8];
+
+    await store.upsertChunks([
+      {
+        id: 'c1',
+        folderId: 'f1',
+        documentId: 'doc-1',
+        documentName: 'a.md',
+        pageNumber: 1,
+        chunkIndex: 0,
+        text: 'first',
+        embedding: vec,
+      },
+      {
+        id: 'c2',
+        folderId: 'f1',
+        documentId: 'doc-1',
+        documentName: 'a.md',
+        pageNumber: 2,
+        chunkIndex: 1,
+        text: 'second',
+        embedding: [0.8, 0.6],
+      },
+    ]);
+
+    expect(await store.search(vec, { topK: 0 })).toEqual([]);
+    expect(await store.search(vec, { topK: -1 })).toEqual([]);
+    const [top] = await store.search(vec, { topK: 1 });
+    expect(Object.is(top.distance, 0)).toBe(true);
+  });
 });
