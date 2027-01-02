@@ -36,13 +36,13 @@ export class StickyNoteStore {
       : {};
   }
 
-  private save(): void {
-    writeJsonFileAtomic(NOTES_FILE, this.notesByFolder, true);
+  private save(nextState: Record<string, StickyNote[]> = this.notesByFolder): void {
+    writeJsonFileAtomic(NOTES_FILE, nextState, true);
   }
 
   listByFolder(folderId: string): StickyNote[] {
     return Object.hasOwn(this.notesByFolder, folderId)
-      ? this.notesByFolder[folderId]
+      ? this.notesByFolder[folderId].map((n) => ({ ...n }))
       : [];
   }
 
@@ -63,13 +63,16 @@ export class StickyNoteStore {
       updatedAt: now,
     };
 
-    const list = Object.hasOwn(this.notesByFolder, input.folderId)
+    const existing = Object.hasOwn(this.notesByFolder, input.folderId)
       ? this.notesByFolder[input.folderId]
       : [];
-    list.unshift(note);
-    this.notesByFolder[input.folderId] = list;
-    this.save();
-    return note;
+    const nextState = {
+      ...this.notesByFolder,
+      [input.folderId]: [note, ...existing],
+    };
+    this.save(nextState);
+    this.notesByFolder = nextState;
+    return { ...note };
   }
 
   update(
@@ -79,19 +82,25 @@ export class StickyNoteStore {
   ): StickyNote | null {
     if (!Object.hasOwn(this.notesByFolder, folderId)) return null;
     const list = this.notesByFolder[folderId];
+    const index = list.findIndex((n) => n.id === noteId);
+    if (index === -1) return null;
 
-    const note = list.find((n) => n.id === noteId);
-    if (!note) return null;
-
-    if (typeof patch.content === 'string') {
-      note.content = patch.content.trim();
-    }
-    if (patch.color) {
-      note.color = normalizeColor(patch.color);
-    }
-    note.updatedAt = new Date().toISOString();
-    this.save();
-    return note;
+    const current = list[index];
+    const updated: StickyNote = {
+      ...current,
+      content: typeof patch.content === 'string' ? patch.content.trim() : current.content,
+      color: patch.color ? normalizeColor(patch.color) : current.color,
+      updatedAt: new Date().toISOString(),
+    };
+    const nextList = [...list];
+    nextList[index] = updated;
+    const nextState = {
+      ...this.notesByFolder,
+      [folderId]: nextList,
+    };
+    this.save(nextState);
+    this.notesByFolder = nextState;
+    return { ...updated };
   }
 
   remove(folderId: string, noteId: string): boolean {
@@ -101,15 +110,20 @@ export class StickyNoteStore {
     const next = list.filter((n) => n.id !== noteId);
     if (next.length === list.length) return false;
 
-    this.notesByFolder[folderId] = next;
-    this.save();
+    const nextState = {
+      ...this.notesByFolder,
+      [folderId]: next,
+    };
+    this.save(nextState);
+    this.notesByFolder = nextState;
     return true;
   }
 
   deleteByFolder(folderId: string): void {
-    if (Object.hasOwn(this.notesByFolder, folderId)) {
-      delete this.notesByFolder[folderId];
-      this.save();
-    }
+    if (!Object.hasOwn(this.notesByFolder, folderId)) return;
+    const nextState = { ...this.notesByFolder };
+    delete nextState[folderId];
+    this.save(nextState);
+    this.notesByFolder = nextState;
   }
 }

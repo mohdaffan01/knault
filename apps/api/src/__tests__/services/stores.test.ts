@@ -164,4 +164,22 @@ describe('JSON-backed stores (isolated temp workspace)', () => {
       expect(() => stickyStore.deleteByFolder(protoKey)).not.toThrow();
     }
   });
+
+  it('does not leak mutable arrays or corrupt in-memory state on save failure in StickyNoteStore', async () => {
+    const fs = await import('node:fs');
+    const { StickyNoteStore } = await import('../../modules/graph/stickyNoteStore.js');
+
+    const store = new StickyNoteStore();
+    const first = store.create({ folderId: 'f-imm', nodeId: 'n1', content: 'First' });
+    const snapshot = store.listByFolder('f-imm');
+    snapshot[0].content = 'mutated';
+    expect(store.listByFolder('f-imm')[0].content).toBe('First');
+
+    const saveSpy = vi.spyOn(fs.default, 'renameSync').mockImplementation(() => {
+      throw new Error('disk full');
+    });
+    expect(() => store.create({ folderId: 'f-imm', nodeId: 'n2', content: 'Second' })).toThrow('disk full');
+    expect(store.listByFolder('f-imm').map((n) => n.id)).toEqual([first.id]);
+    saveSpy.mockRestore();
+  });
 });
