@@ -25,6 +25,12 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/mohdaffan01/knault/releases/latest">
+    <img src="https://img.shields.io/badge/⬇%20Download%20Latest%20Release-212730?style=for-the-badge&logo=github&logoColor=white" alt="Download latest release" />
+  </a>
+</p>
+
+<p align="center">
 <a href="https://github.com/mohdaffan01/knault/actions/workflows/ci.yml">
 <img src="https://img.shields.io/github/actions/workflow/status/mohdaffan01/knault/ci.yml?style=for-the-badge&label=CI" alt="CI status"/>
 </a>
