@@ -29,7 +29,11 @@ const SIDEBAR_COLLAPSE_THRESHOLD = 110;
 function loadInitialTheme(): ThemeMode {
   try {
     const saved = localStorage.getItem(THEME_STORAGE_KEY);
-    if (saved === 'light' || saved === 'midnight-violet') {
+    if (
+      saved === 'light' ||
+      saved === 'midnight-violet' ||
+      saved === 'lavender-light'
+    ) {
       return saved;
     }
     return 'dark';
@@ -201,7 +205,9 @@ export function useVaultState(isAuthenticated = true) {
   );
 
   const handleToggleTheme = () => {
-    setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
+    setTheme((prev) =>
+      prev === 'light' || prev === 'lavender-light' ? 'dark' : 'light',
+    );
   };
 
   const handleOpenUpload = (folderId: string | null = null) => {

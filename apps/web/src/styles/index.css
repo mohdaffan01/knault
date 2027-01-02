@@ -77,6 +77,56 @@
   --color-indigo-700: #7e42c4;
 }
 
+/* Lavender Light preset: issue #23 palette mapped onto the Tailwind tokens */
+:root[data-theme="lavender-light"] {
+  --bg: #f6f4fc;
+  --bg-shape: #f3eff9;
+  --bg-shape-alt: #f0ecf7;
+  --surface: #f6f5fa;
+  --border: #ffffff;
+  --card-shadow: #ecebf4;
+  --text-heading: #000000;
+  --text-body: #48474c;
+  --primary: #b578ff;
+  --primary-text: #ffffff;
+
+  --color-white: #f6f5fa;
+  --color-slate-50: #f6f4fc;
+  --color-slate-100: #f3eff9;
+  --color-slate-200: #e4e1f0;
+  --color-slate-300: #d3cee4;
+  --color-slate-400: #76737f;
+  --color-slate-500: #5f5d66;
+  --color-slate-600: #48474c;
+  --color-slate-700: #48474c;
+  --color-slate-800: #15121a;
+  --color-slate-900: #000000;
+  --color-slate-950: #000000;
+
+  /* 600 is a deeper violet than --primary so button and link text pass AA */
+  --color-indigo-50: #f3ecff;
+  --color-indigo-100: #eadcff;
+  --color-indigo-200: #d9c0ff;
+  --color-indigo-300: #c79bff;
+  --color-indigo-400: #b578ff;
+  --color-indigo-500: #b578ff;
+  --color-indigo-600: #8a45d6;
+  --color-indigo-700: #7434bd;
+  --color-indigo-800: #5b2895;
+  --color-indigo-900: #421d6d;
+  --color-indigo-950: #15121a;
+}
+
+/* --color-white doubles as the card surface, so keep text on fills pure white */
+:root[data-theme="lavender-light"] .text-white {
+  color: #ffffff;
+}
+
+/* Solid buttons hover to indigo-500, which is too pale for white text here */
+:root[data-theme="lavender-light"] .hover\:bg-indigo-500:hover {
+  background-color: #7434bd;
+}
+
 @keyframes knault-breathe {
   0%,
   100% {

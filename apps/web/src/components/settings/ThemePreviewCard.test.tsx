@@ -50,6 +50,7 @@ describe('ThemePreviewCard', () => {
     ['light', 'Light', 'Soft off-white surface'],
     ['dark', 'Dark', 'Easy on the eyes'],
     ['midnight-violet', 'Midnight Violet', 'Deep violet dark surface'],
+    ['lavender-light', 'Lavender Light', 'Soft violet light surface'],
   ] as const)('renders the %s label and description', (variant, label, subtitle) => {
     const { button } = render(variant);
 

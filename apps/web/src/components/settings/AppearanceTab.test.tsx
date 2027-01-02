@@ -43,18 +43,20 @@ describe('AppearanceTab', () => {
     expect(container.textContent).toContain('Choose the theme for knault.');
   });
 
-  it('renders all three theme options', () => {
+  it('renders all four theme options', () => {
     render('light');
 
     expect(container.textContent).toContain('Light');
     expect(container.textContent).toContain('Dark');
     expect(container.textContent).toContain('Midnight Violet');
+    expect(container.textContent).toContain('Lavender Light');
   });
 
   it.each([
     ['light', 'Light'],
     ['dark', 'Dark'],
     ['midnight-violet', 'Midnight Violet'],
+    ['lavender-light', 'Lavender Light'],
   ] as const)('indicates %s as the active theme', (theme, label) => {
     render(theme);
 
@@ -72,6 +74,7 @@ describe('AppearanceTab', () => {
     ['light', 'Light'],
     ['dark', 'Dark'],
     ['midnight-violet', 'Midnight Violet'],
+    ['lavender-light', 'Lavender Light'],
   ] as const)('calls onSetTheme with %s when %s is selected', (theme, label) => {
     const onSetTheme = render('light');
 
