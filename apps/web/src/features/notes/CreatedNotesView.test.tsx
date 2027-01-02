@@ -46,3 +46,124 @@ it('combines title, folder and style search with folder selection and reset', ()
     vi.unstubAllGlobals();
   }
 });
+
+
+
+it('copies the selected note markdown and shows success feedback', async () => {
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+
+  const writeText = vi.fn().mockResolvedValue(undefined);
+  vi.stubGlobal('navigator', {
+    clipboard: { writeText },
+  });
+
+  const host = document.createElement('div');
+  const root = createRoot(host);
+
+  const note: GeneratedNote = {
+    id: 'note-1',
+    folderName: 'Maps',
+    folderId: 'Maps',
+    nodeId: 'node-1',
+    nodeLabel: 'Atlas',
+    title: 'Atlas',
+    filename: 'atlas.md',
+    markdown: '# Atlas\n\n**Our planet**',
+    style: 'detailed',
+    source: 'gemini',
+    createdAt: '2026-01-01',
+    updatedAt: '2026-01-01',
+  };
+
+  try {
+    act(() => {
+      root.render(
+        <CreatedNotesView
+          notes={[note]}
+          selectedNoteId={note.id}
+          onSelectNote={vi.fn()}
+          onDeleteNote={vi.fn()}
+        />,
+      );
+    });
+
+    const copyButton = Array.from(
+      host.querySelectorAll('button'),
+    ).find((button) =>
+      button.textContent?.includes('Copy Markdown'),
+    );
+
+    expect(copyButton).toBeDefined();
+
+    await act(async () => {
+      copyButton!.click();
+    });
+
+    expect(writeText).toHaveBeenCalledWith(note.markdown);
+    expect(host.textContent).toContain('Copied!');
+  } finally {
+    act(() => root.unmount());
+    vi.unstubAllGlobals();
+  }
+});
+
+
+it('shows error feedback when copying markdown fails', async () => {
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+
+  const writeText = vi.fn().mockRejectedValue(
+    new Error('Clipboard unavailable'),
+  );
+
+  Object.defineProperty(navigator, 'clipboard', {
+    configurable: true,
+    value: { writeText },
+  });
+
+  const host = document.createElement('div');
+  const root = createRoot(host);
+
+  const note: GeneratedNote = {
+    id: 'note-1',
+    folderName: 'Maps',
+    folderId: 'Maps',
+    nodeId: 'node-1',
+    nodeLabel: 'Atlas',
+    title: 'Atlas',
+    filename: 'atlas.md',
+    markdown: '# Atlas',
+    style: 'detailed',
+    source: 'gemini',
+    createdAt: '2026-01-01',
+    updatedAt: '2026-01-01',
+  };
+
+  try {
+    act(() => {
+      root.render(
+        <CreatedNotesView
+          notes={[note]}
+          selectedNoteId={note.id}
+          onSelectNote={vi.fn()}
+          onDeleteNote={vi.fn()}
+        />,
+      );
+    });
+
+    const copyButton = Array.from(
+      host.querySelectorAll('button'),
+    ).find((button) => button.textContent?.includes('Copy Markdown'));
+
+    expect(copyButton).toBeDefined();
+
+    await act(async () => {
+      copyButton!.click();
+    });
+
+    expect(writeText).toHaveBeenCalledWith(note.markdown);
+    expect(host.textContent).toContain('Copy failed');
+  } finally {
+    act(() => root.unmount());
+    vi.unstubAllGlobals();
+  }
+});
