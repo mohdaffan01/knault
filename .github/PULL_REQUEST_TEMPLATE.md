@@ -18,6 +18,7 @@
 ## Verification
 
 - [ ] ⭐ Starred the [knault](https://github.com/mohdaffan01/knault) repository before opening this PR
+- [ ] Issue is assigned to me (wait for assignment before opening a PR)
 - [ ] `pnpm verify` passes locally (builds, typecheck, test-typecheck, and all tests)
 - [ ] `pnpm --filter @knowledge-vault/web lint` passes locally
 - [ ] Unit tests added/updated for logic changes or bug fixes
