@@ -59,6 +59,7 @@ All automated tests run via **Vitest** across both workspaces (`apps/api` and `a
 | `apps/web/src/features/graph/StickyNoteComposer.test.tsx` | jsdom | 3 | Empty guard, color selection, trimmed submit, `Ctrl+Enter` & saving state |
 | `apps/web/src/features/graph/StickyNoteCard.test.tsx` | jsdom | 4 | Content/timestamp/color styling, edit mode save/blank guard/cancel, color change & delete callbacks |
 | `apps/web/src/features/graph/GraphSearchMatches.test.tsx` | jsdom | 4 | Empty state, match name/page/text rendering, open-page and clear callbacks |
+| `apps/web/src/features/graph/useGraphSearch.test.tsx` | jsdom | 5 | Trimmed queries, node and page matches, blank input, errors, reset and late responses |
 | `apps/web/src/features/graph/stickyNoteStyles.test.ts` | node | 6 | Unique color order, non-empty style metadata, key alignment, date formatting & invalid-date handling |
 | `apps/web/src/features/graph/treeNodeTheme.test.ts` | node | 8 | Palette hex shades, `EXPORT_PALETTE` parity, `POPOVER_NOTE_COLORS` coverage, root/depth theme wrapping, box & text classes |
 | `apps/web/src/features/graph/GraphSummaryTab.test.tsx` | jsdom | 6 | Summary text, keyword chips, empty fallback copy, and references rendering |
