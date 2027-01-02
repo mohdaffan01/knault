@@ -30,7 +30,7 @@ function cosineDistance(a: number[], b: number[]): number {
 
   const denom = Math.sqrt(normA) * Math.sqrt(normB);
   if (denom === 0) return 1;
-  return Number((1 - dot / denom).toFixed(6));
+  return Number((1 - dot / denom).toFixed(6)) || 0;
 }
 
 /**
@@ -94,7 +94,8 @@ export class LocalVectorStore implements VectorStore {
     queryEmbedding: number[],
     options: { folderId?: string; topK?: number } = {},
   ): Promise<VectorSearchResult[]> {
-    const topK = options.topK ?? 6;
+    const topK = Math.max(0, options.topK ?? 6);
+    if (topK === 0) return [];
 
     const candidates = options.folderId
       ? this.records.filter((r) => r.metadata.folderId === options.folderId)
