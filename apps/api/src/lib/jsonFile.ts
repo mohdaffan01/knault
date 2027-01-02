@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -13,13 +14,18 @@ export function writeJsonFileAtomic(
 ): void {
   const dir = path.dirname(filePath);
   fs.mkdirSync(dir, { recursive: true, mode: options?.dirMode });
-  const tmpPath = `${filePath}.${process.pid}.${Date.now()}.tmp`;
+  const tmpPath = `${filePath}.${process.pid}.${Date.now()}.${crypto.randomBytes(4).toString('hex')}.tmp`;
   const payload = pretty ? JSON.stringify(data, null, 2) : JSON.stringify(data);
-  fs.writeFileSync(tmpPath, payload, {
-    encoding: 'utf-8',
-    mode: options?.fileMode,
-  });
-  fs.renameSync(tmpPath, filePath);
+  try {
+    fs.writeFileSync(tmpPath, payload, {
+      encoding: 'utf-8',
+      mode: options?.fileMode,
+    });
+    fs.renameSync(tmpPath, filePath);
+  } catch (err) {
+    fs.rmSync(tmpPath, { force: true });
+    throw err;
+  }
 }
 
 /**
